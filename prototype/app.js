@@ -6,11 +6,30 @@ var DAYS_30 = Array.from({length:30},function(_,i){
 function randArr(b,v,n){n=n||30;return Array.from({length:n},function(){return Math.round(b+((Math.random()-0.4)*v));});}
 var DATA = {
   alpha:{dau:randArr(12400,1200),mau:89200,revenue:142500,arpu:22,retention:[100,42,38,35,31,28,25],
-    funnel:{steps:['Визит','Регистрация','Активация','Покупка','Повтор'],vals:[100,35,22,8,3.2]},cac:12,churn:5,margin:68},
+    funnel:{steps:['Визит','Регистрация','Активация','Покупка','Повтор'],vals:[100,35,22,8,3.2]},cac:12,churn:5,margin:68,
+    releases:[
+      {day:5,  key:'ALPHA-342',  name:'Новый онбординг',         type:'feature'},
+      {day:12, key:'ALPHA-389',  name:'Пуш-уведомления',         type:'feature'},
+      {day:18, key:'ALPHA-401',  name:'Исправлен баг оплаты',    type:'bugfix'},
+      {day:24, key:'ALPHA-415',  name:'Редизайн профиля',        type:'feature'}
+    ]},
   beta:{dau:randArr(8100,900),mau:61400,revenue:98700,arpu:18,retention:[100,38,33,29,25,22,19],
-    funnel:{steps:['Визит','Регистрация','Активация','Покупка','Повтор'],vals:[100,28,16,5,1.8]},cac:15,churn:7,margin:62},
+    funnel:{steps:['Визит','Регистрация','Активация','Покупка','Повтор'],vals:[100,28,16,5,1.8]},cac:15,churn:7,margin:62,
+    releases:[
+      {day:3,  key:'BETA-128',   name:'Быстрая регистрация',     type:'feature'},
+      {day:10, key:'BETA-145',   name:'Интеграция с Telegram',   type:'feature'},
+      {day:20, key:'BETA-162',   name:'Оптимизация загрузки',    type:'improvement'},
+      {day:27, key:'BETA-170',   name:'Программа лояльности',    type:'feature'}
+    ]},
   gamma:{dau:randArr(15800,1800),mau:112000,revenue:210300,arpu:28,retention:[100,48,44,40,37,34,31],
-    funnel:{steps:['Визит','Регистрация','Активация','Покупка','Повтор'],vals:[100,40,28,12,5.1]},cac:10,churn:4,margin:72}
+    funnel:{steps:['Визит','Регистрация','Активация','Покупка','Повтор'],vals:[100,40,28,12,5.1]},cac:10,churn:4,margin:72,
+    releases:[
+      {day:4,  key:'GAMMA-501',  name:'AI-рекомендации',         type:'feature'},
+      {day:9,  key:'GAMMA-518',  name:'Мобильное приложение v2', type:'feature'},
+      {day:15, key:'GAMMA-530',  name:'Исправлен поиск',         type:'bugfix'},
+      {day:22, key:'GAMMA-542',  name:'Подписки и тарифы',       type:'feature'},
+      {day:28, key:'GAMMA-558',  name:'Аналитика для клиентов',  type:'feature'}
+    ]}
 };
 var METRICS_CATALOG = [
   {name:'Активных сегодня',desc:'Сколько людей заходили сегодня',cat:'Вовлечённость',val:'12 450',chg:'+3.2%',up:true},
@@ -51,10 +70,27 @@ function showPage(page,btn){
   (r[page]||r.dashboard)(el);
 }
 
-function chartOpts(){
-  return {responsive:true,maintainAspectRatio:false,
+function releaseAnnotations(releases){
+  if(!releases||!releases.length)return {};
+  var anns={};
+  releases.forEach(function(r,i){
+    var col=r.type==='bugfix'?'#D84D4D':r.type==='improvement'?'#3F9180':'#835DE1';
+    anns['rel'+i]={type:'line',xMin:r.day-1,xMax:r.day-1,
+      borderColor:col,borderWidth:1.5,borderDash:[4,3],
+      label:{display:true,content:r.name,position:'start',backgroundColor:col,color:'#fff',
+        font:{size:9,weight:'600'},padding:{x:5,y:2},borderRadius:4,yAdjust:-4-((i%3)*16)}};
+  });
+  return anns;
+}
+
+function chartOpts(releases){
+  var opts={responsive:true,maintainAspectRatio:false,
     scales:{x:{grid:{display:false},ticks:{font:{size:10},maxTicksLimit:10}},y:{grid:{color:'#EEEEEE'},ticks:{font:{size:10}}}},
     plugins:{legend:{labels:{font:{size:11}}}}};
+  if(releases&&releases.length){
+    opts.plugins.annotation={annotations:releaseAnnotations(releases)};
+  }
+  return opts;
 }
 
 function kpiCard(label,value,change,inverse){
@@ -83,15 +119,25 @@ function slider(id,label,val,min,max,step){
 function renderDashboard(el){
   var t=DATA[currentTeam],dl=t.dau[t.dau.length-1],dp=t.dau[t.dau.length-8],dc=((dl-dp)/dp*100).toFixed(1);
   el.innerHTML='<div class="kpi-row">'+kpiCard('Активных сегодня',dl.toLocaleString('ru'),dc)+kpiCard('Активных за месяц',t.mau.toLocaleString('ru'),'+1.8')+kpiCard('Выручка','$'+t.revenue.toLocaleString('en'),'+5.1')+kpiCard('Средний чек','$'+t.arpu,'+2.3')+kpiCard('Уходят',t.churn+'%','+0.3',true)+'</div>'+
-    '<div class="chart-grid"><div class="chart-widget"><h3>Активные пользователи за месяц</h3><canvas id="cDAU"></canvas></div>'+
+    '<div class="chart-grid"><div class="chart-widget"><h3>Активные пользователи за месяц</h3><canvas id="cDAU"></canvas><div class="release-legend" id="relLegend"></div></div>'+
     '<div class="chart-widget"><h3>Возвращаемость по дням</h3><canvas id="cRet"></canvas></div>'+
     '<div class="chart-widget chart-full"><h3>Путь пользователя: от визита до повторной покупки</h3><div class="funnel-vis" id="funnelVis"></div></div>'+
     '<div class="chart-widget"><h3>Динамика выручки</h3><canvas id="cRev"></canvas></div>'+
     '<div class="chart-widget"><h3>Новые пользователи</h3><canvas id="cNew"></canvas></div></div>';
-  charts.dau=new Chart(document.getElementById('cDAU'),{type:'line',data:{labels:DAYS_30,datasets:[{label:'Активных',data:t.dau,borderColor:'#835DE1',backgroundColor:'rgba(131,93,225,.08)',fill:true,tension:.3,pointRadius:1}]},options:chartOpts()});
+  charts.dau=new Chart(document.getElementById('cDAU'),{type:'line',data:{labels:DAYS_30,datasets:[{label:'Активных',data:t.dau,borderColor:'#835DE1',backgroundColor:'rgba(131,93,225,.08)',fill:true,tension:.3,pointRadius:1}]},options:chartOpts(t.releases)});
+  var rl=document.getElementById('relLegend');
+  if(rl&&t.releases){
+    var lh='<div class="release-legend-title">Релизы на графике:</div>';
+    t.releases.forEach(function(r){
+      var col=r.type==='bugfix'?'#D84D4D':r.type==='improvement'?'#3F9180':'#835DE1';
+      var typeLabel=r.type==='bugfix'?'Баг-фикс':r.type==='improvement'?'Улучшение':'Фича';
+      lh+='<div class="release-legend-item"><span class="release-dot" style="background:'+col+'"></span><span class="release-key">'+r.key+'</span>'+r.name+' <span class="release-type">('+typeLabel+')</span></div>';
+    });
+    rl.innerHTML=lh;
+  }
   charts.ret=new Chart(document.getElementById('cRet'),{type:'bar',data:{labels:['Старт','День 1','День 7','День 14','День 21','День 28','День 35'],datasets:[{label:'Вернулись (%)',data:t.retention,backgroundColor:t.retention.map(function(v){return v>30?'#835DE1':v>20?'#A57BEC':'#D84D4D';}),borderRadius:4}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
   renderFunnelVis('funnelVis',t.funnel);
-  charts.rev=new Chart(document.getElementById('cRev'),{type:'line',data:{labels:DAYS_30,datasets:[{label:'Выручка/день',data:randArr(t.revenue/30,t.revenue/30*0.1),borderColor:'#3F9180',backgroundColor:'rgba(63,145,128,.08)',fill:true,tension:.3,pointRadius:1}]},options:chartOpts()});
+  charts.rev=new Chart(document.getElementById('cRev'),{type:'line',data:{labels:DAYS_30,datasets:[{label:'Выручка/день',data:randArr(t.revenue/30,t.revenue/30*0.1),borderColor:'#3F9180',backgroundColor:'rgba(63,145,128,.08)',fill:true,tension:.3,pointRadius:1}]},options:chartOpts(t.releases)});
   charts.newu=new Chart(document.getElementById('cNew'),{type:'bar',data:{labels:DAYS_30,datasets:[{label:'Новых',data:randArr(420,80),backgroundColor:'#A57BEC',borderRadius:3}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
 }
 
@@ -192,7 +238,8 @@ function recalcCompare(){
   el.innerHTML='<div class="kpi-row">'+cmpKpi('Активных сегодня',a.dau[29],b.dau[29],na,nb)+cmpKpi('За месяц',a.mau,b.mau,na,nb)+cmpKpi('Выручка',a.revenue,b.revenue,na,nb,'$')+cmpKpi('Средний чек',a.arpu,b.arpu,na,nb,'$')+cmpKpi('Уходят',a.churn,b.churn,na,nb,'',true)+'</div><div class="compare-grid"><div class="chart-widget"><h3>Активные пользователи</h3><canvas id="cCD"></canvas></div><div class="chart-widget"><h3>Возвращаемость</h3><canvas id="cCR"></canvas></div><div class="chart-widget"><h3>Воронка: '+na+'</h3><div class="funnel-vis" id="fCA"></div></div><div class="chart-widget"><h3>Воронка: '+nb+'</h3><div class="funnel-vis" id="fCB"></div></div></div>';
   if(charts.cmpD)charts.cmpD.destroy();
   if(charts.cmpR)charts.cmpR.destroy();
-  charts.cmpD=new Chart(document.getElementById('cCD'),{type:'line',data:{labels:DAYS_30,datasets:[{label:na,data:a.dau,borderColor:'#835DE1',tension:.3,pointRadius:1},{label:nb,data:b.dau,borderColor:'#A57BEC',tension:.3,pointRadius:1}]},options:chartOpts()});
+  var cmpReleases=(a.releases||[]).concat(b.releases||[]);
+  charts.cmpD=new Chart(document.getElementById('cCD'),{type:'line',data:{labels:DAYS_30,datasets:[{label:na,data:a.dau,borderColor:'#835DE1',tension:.3,pointRadius:1},{label:nb,data:b.dau,borderColor:'#A57BEC',tension:.3,pointRadius:1}]},options:chartOpts(cmpReleases)});
   charts.cmpR=new Chart(document.getElementById('cCR'),{type:'line',data:{labels:['Старт','День 1','День 7','День 14','День 21','День 28','День 35'],datasets:[{label:na,data:a.retention,borderColor:'#835DE1',tension:.3},{label:nb,data:b.retention,borderColor:'#A57BEC',tension:.3}]},options:chartOpts()});
   renderFunnelVis('fCA',a.funnel);
   renderFunnelVis('fCB',b.funnel);
