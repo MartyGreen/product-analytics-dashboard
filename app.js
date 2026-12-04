@@ -52,16 +52,19 @@ function showPage(page,btn){
 }
 
 function chartOpts(){
-  return{responsive:true,maintainAspectRatio:false,
+  return {responsive:true,maintainAspectRatio:false,
     scales:{x:{grid:{display:false},ticks:{font:{size:10},maxTicksLimit:10}},y:{grid:{color:'#f3f4f6'},ticks:{font:{size:10}}}},
     plugins:{legend:{labels:{font:{size:11}}}}};
+}
 
 function kpiCard(label,value,change,inverse){
   var up=inverse?(parseFloat(change)<0):(parseFloat(change)>=0);
   var ar=parseFloat(change)>=0?'↑':'↓';
   return '<div class="kpi-card"><div class="label">'+label+'</div><div class="value">'+value+'</div><div class="change '+(up?'up':'down')+'">'+ar+' '+Math.abs(parseFloat(change))+'%</div></div>';
 }
+
 function rc(l,v,c){return '<div class="result-card '+c+'"><div class="rlabel">'+l+'</div><div class="rvalue">'+v+'</div></div>';}
+
 function renderFunnelVis(id,f){
   var el=document.getElementById(id),h='';
   for(var i=0;i<f.steps.length;i++){
@@ -71,9 +74,11 @@ function renderFunnelVis(id,f){
   }
   el.innerHTML=h;
 }
+
 function slider(id,label,val,min,max,step){
   return '<div class="param-group"><label>'+label+' <span>'+val+'</span></label><input type="range" id="'+id+'" value="'+val+'" min="'+min+'" max="'+max+'" step="'+step+'"></div>';
 }
+
 
 function renderDashboard(el){
   var t=DATA[currentTeam],dl=t.dau[t.dau.length-1],dp=t.dau[t.dau.length-8],dc=((dl-dp)/dp*100).toFixed(1);
@@ -90,7 +95,6 @@ function renderDashboard(el){
   charts.newu=new Chart(document.getElementById('cNew'),{type:'bar',data:{labels:DAYS_30,datasets:[{label:'Новые',data:randArr(420,80),backgroundColor:'#8b5cf6',borderRadius:3}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
 }
 
-
 function renderExplorer(el){
   var cats=[];METRICS_CATALOG.forEach(function(m){if(cats.indexOf(m.cat)===-1)cats.push(m.cat);});
   var btns=cats.map(function(c){return '<button class="mi-tag" style="cursor:pointer;padding:4px 10px;font-size:12px" onclick="filterMetrics(\''+c+'\')">'+c+'</button>';}).join('');
@@ -98,7 +102,9 @@ function renderExplorer(el){
   renderMetricList('');
   document.getElementById('metricSearch').addEventListener('input',function(e){renderMetricList(e.target.value);});
 }
+
 function filterMetrics(cat){renderMetricList('',cat);}
+
 function renderMetricList(q,cat){
   var list=document.getElementById('metricList');if(!list)return;cat=cat||'';var h='';
   METRICS_CATALOG.forEach(function(m){
@@ -109,6 +115,7 @@ function renderMetricList(q,cat){
   list.innerHTML=h;
 }
 
+
 function renderModeling(el){
   var t=DATA[currentTeam];
   el.innerHTML='<div class="model-layout"><div class="panel"><div class="section-title">Параметры</div>'+slider('mARPU','ARPU ($)',t.arpu,5,60,1)+slider('mCAC','CAC ($)',t.cac,3,50,1)+slider('mChurn','Churn (%)',t.churn,1,20,0.5)+slider('mMargin','Margin (%)',t.margin,30,90,1)+slider('mFixed','Fixed ($k/мес)',50,10,200,5)+'<div style="margin-top:12px;font-size:11px;color:#9ca3af">Двигай слайдеры — мгновенный пересчёт</div></div><div class="panel"><div class="section-title">Результаты</div><div id="modelVerdict"></div><div class="result-cards" id="modelCards"></div><div class="chart-widget" style="border:none;padding:0"><h3>📊 Sensitivity: LTV/CAC</h3><canvas id="cSens" style="max-height:220px"></canvas></div><div class="chart-widget" style="border:none;padding:0;margin-top:16px"><h3>📊 Payback Period</h3><canvas id="cPay" style="max-height:180px"></canvas></div></div></div>';
@@ -117,6 +124,7 @@ function renderModeling(el){
   });
   recalcModel();
 }
+
 function recalcModel(){
   var gv=function(id){return parseFloat(document.getElementById(id).value);};
   var arpu=gv('mARPU'),cac=gv('mCAC'),churn=gv('mChurn')/100,margin=gv('mMargin')/100,fk=gv('mFixed')*1000;
@@ -136,15 +144,26 @@ function recalcModel(){
 
 function renderFunnel(el){
   var t=DATA[currentTeam],steps=t.funnel.steps,bv=t.funnel.vals.slice(),sh='';
-  for(var i=1;i<steps.length;i++){sh+='<div class="fs-step"><div class="step-name">'+steps[i-1]+' → '+steps[i]+'</div><div class="param-group"><label>Конверсия <span>'+bv[i]+'%</span></label><input type="range" class="fConv" data-idx="'+i+'" value="'+bv[i]+'" min="0.5" max="'+Math.min(bv[i]*3,100)+'" step="0.5"></div></div>';}
+  for(var i=1;i<steps.length;i++){
+    sh+='<div class="fs-step"><div class="step-name">'+steps[i-1]+' → '+steps[i]+'</div>';
+    sh+='<div class="param-group"><label>Конверсия <span>'+bv[i]+'%</span></label>';
+    sh+='<input type="range" class="fConv" data-idx="'+i+'" value="'+bv[i]+'" min="0.5" max="'+Math.min(bv[i]*3,100)+'" step="0.5"></div></div>';
+  }
   el.innerHTML='<div class="funnel-sim-layout"><div class="panel"><div class="section-title">Параметры воронки</div><div class="param-group"><label>Трафик/день <span>1000</span></label><input type="range" id="fTraffic" value="1000" min="100" max="10000" step="100"></div>'+sh+'<div style="font-size:11px;color:#9ca3af;margin-top:8px">Измени конверсию — увидишь влияние</div></div><div class="panel"><div class="section-title">Прогноз</div><div class="result-cards" id="funnelResults"></div><div class="chart-widget" style="border:none;padding:0"><h3>🎯 Текущая vs Сценарий</h3><canvas id="cFC" style="max-height:240px"></canvas></div><div class="chart-widget" style="border:none;padding:0;margin-top:16px"><h3>💰 Revenue impact</h3><canvas id="cFR" style="max-height:180px"></canvas></div></div></div>';
-  el.querySelectorAll('input[type=range]').forEach(function(inp){inp.addEventListener('input',function(){inp.closest('.param-group').querySelector('span').textContent=inp.value;recalcFunnel(bv);});});
+  el.querySelectorAll('input[type=range]').forEach(function(inp){
+    inp.addEventListener('input',function(){
+      inp.closest('.param-group').querySelector('span').textContent=inp.value;
+      recalcFunnel(bv);
+    });
+  });
   recalcFunnel(bv);
 }
+
 function recalcFunnel(bv){
   var tr=parseFloat(document.getElementById('fTraffic').value),nv=[100],t=DATA[currentTeam];
   document.querySelectorAll('.fConv').forEach(function(inp){nv.push(parseFloat(inp.value));});
-  var bP=Math.round(tr*bv[3]/100),nP=Math.round(tr*(nv[3]||0)/100),bR=bP*t.arpu,nR=nP*t.arpu,d=(nR-bR)*30;
+  var bP=Math.round(tr*bv[3]/100),nP=Math.round(tr*(nv[3]||0)/100);
+  var bR=bP*t.arpu,nR=nP*t.arpu,d=(nR-bR)*30;
   document.getElementById('funnelResults').innerHTML=rc('Было/день',bP,'good')+rc('Сценарий/день',nP,nP>=bP?'good':'bad')+rc('Revenue/день','$'+nR,nR>=bR?'good':'warn')+rc('Δ Revenue/мес','$'+(d>=0?'+':'')+d,d>=0?'good':'bad');
   if(charts.fcomp)charts.fcomp.destroy();
   charts.fcomp=new Chart(document.getElementById('cFC'),{type:'bar',data:{labels:t.funnel.steps,datasets:[{label:'Текущая',data:bv,backgroundColor:'rgba(59,130,246,.3)',borderColor:'#3b82f6',borderWidth:1,borderRadius:4},{label:'Сценарий',data:nv,backgroundColor:'rgba(16,185,129,.3)',borderColor:'#10b981',borderWidth:1,borderRadius:4}]},options:chartOpts()});
@@ -158,19 +177,25 @@ function renderCompare(el){
   el.innerHTML='<div class="compare-header"><span style="font-size:13px;font-weight:600">Сравнить:</span><select id="cmpA"><option value="alpha" selected>Alpha</option><option value="beta">Beta</option><option value="gamma">Gamma</option></select><span>vs</span><select id="cmpB"><option value="alpha">Alpha</option><option value="beta" selected>Beta</option><option value="gamma">Gamma</option></select><button onclick="recalcCompare()" style="padding:5px 14px;background:#3b82f6;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px">Сравнить</button></div><div id="cmpOut"></div>';
   recalcCompare();
 }
+
 function cmpKpi(l,va,vb,na,nb,p,inv){
-  p=p||'';var bt=inv?(va<vb):(va>vb);var f=function(v){return p+(typeof v==='number'?v.toLocaleString():v);};
+  p=p||'';
+  var bt=inv?(va<vb):(va>vb);
+  var f=function(v){return p+(typeof v==='number'?v.toLocaleString():v);};
   return '<div class="kpi-card"><div class="label">'+l+'</div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div><div style="font-size:11px;color:#6b7280">'+na+'</div><div style="font-size:20px;font-weight:800;color:'+(bt?'#10b981':'#ef4444')+'">'+f(va)+'</div></div><div style="font-size:16px;color:#9ca3af">vs</div><div><div style="font-size:11px;color:#6b7280">'+nb+'</div><div style="font-size:20px;font-weight:800;color:'+(!bt?'#10b981':'#ef4444')+'">'+f(vb)+'</div></div></div></div>';
 }
+
 function recalcCompare(){
   var a=DATA[document.getElementById('cmpA').value],b=DATA[document.getElementById('cmpB').value];
   var na=document.getElementById('cmpA').selectedOptions[0].text,nb=document.getElementById('cmpB').selectedOptions[0].text;
   var el=document.getElementById('cmpOut');
   el.innerHTML='<div class="kpi-row">'+cmpKpi('DAU',a.dau[29],b.dau[29],na,nb)+cmpKpi('MAU',a.mau,b.mau,na,nb)+cmpKpi('Revenue',a.revenue,b.revenue,na,nb,'$')+cmpKpi('ARPU',a.arpu,b.arpu,na,nb,'$')+cmpKpi('Churn',a.churn,b.churn,na,nb,'',true)+'</div><div class="compare-grid"><div class="chart-widget"><h3>📈 DAU</h3><canvas id="cCD"></canvas></div><div class="chart-widget"><h3>🔄 Retention</h3><canvas id="cCR"></canvas></div><div class="chart-widget"><h3>🎯 '+na+'</h3><div class="funnel-vis" id="fCA"></div></div><div class="chart-widget"><h3>🎯 '+nb+'</h3><div class="funnel-vis" id="fCB"></div></div></div>';
-  if(charts.cmpD)charts.cmpD.destroy();if(charts.cmpR)charts.cmpR.destroy();
+  if(charts.cmpD)charts.cmpD.destroy();
+  if(charts.cmpR)charts.cmpR.destroy();
   charts.cmpD=new Chart(document.getElementById('cCD'),{type:'line',data:{labels:DAYS_30,datasets:[{label:na,data:a.dau,borderColor:'#3b82f6',tension:.3,pointRadius:1},{label:nb,data:b.dau,borderColor:'#f59e0b',tension:.3,pointRadius:1}]},options:chartOpts()});
   charts.cmpR=new Chart(document.getElementById('cCR'),{type:'line',data:{labels:['D0','D1','D7','D14','D21','D28','D35'],datasets:[{label:na,data:a.retention,borderColor:'#3b82f6',tension:.3},{label:nb,data:b.retention,borderColor:'#f59e0b',tension:.3}]},options:chartOpts()});
-  renderFunnelVis('fCA',a.funnel);renderFunnelVis('fCB',b.funnel);
+  renderFunnelVis('fCA',a.funnel);
+  renderFunnelVis('fCB',b.funnel);
 }
 
 
@@ -181,10 +206,12 @@ var CHAT_RESP={
   'акци':{t:'🏷️ Акция -20% (14д): uplift +18-25%, +340 подписчиков. Revenue: -$4.2K→+$12.8K/кв. ROI 2.1x ✅',ch:'promo'},
   'retention':{t:'🔄 D1: 42% ✅ | D7: 28% ⚠️ ниже 30% | D30: 18%. Рекомендую A/B тест онбординга.',ch:'ret'}
 };
+
 function renderChat(el){
   el.innerHTML='<div class="chat-container"><div class="chat-messages" id="chatMsgs"><div class="chat-msg bot"><div class="sender">🤖 AI-ассистент</div><div class="bubble">Привет! Могу показать метрики, построить графики, рассчитать юнит-экономику или смоделировать акцию.</div><div class="chat-suggestions"><button onclick="sendChat(\'Покажи DAU\')">📈 DAU</button><button onclick="sendChat(\'Сравни с Beta\')">⚖️ Сравнение</button><button onclick="sendChat(\'Юнит-экономика\')">💰 Юнит</button><button onclick="sendChat(\'Акция -20%\')">🏷️ Акция</button><button onclick="sendChat(\'Retention\')">🔄 Retention</button></div></div></div><div class="chat-input-row"><input type="text" id="chatInput" placeholder="Спроси про метрики..."><button onclick="sendChat()">Отправить</button></div></div>';
   document.getElementById('chatInput').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat();});
 }
+
 function sendChat(text){
   var inp=document.getElementById('chatInput'),msg=text||(inp&&inp.value.trim());
   if(!msg)return; if(inp)inp.value='';
@@ -199,20 +226,35 @@ function sendChat(text){
   setTimeout(function(){
     var te=document.getElementById(tid);if(!te)return;
     var ch='';
-    if(r.ch){var cid='cc_'+Date.now();ch='<div class="chart-in-chat"><canvas id="'+cid+'"></canvas></div>';setTimeout(function(){chatChart(cid,r.ch);},60);}
+    if(r.ch){
+      var cid='cc_'+Date.now();
+      ch='<div class="chart-in-chat"><canvas id="'+cid+'"></canvas></div>';
+      setTimeout(function(){chatChart(cid,r.ch);},60);
+    }
     te.innerHTML='<div class="sender">🤖 AI-ассистент</div><div class="bubble">'+r.t+ch+'</div><div class="chat-suggestions"><button onclick="sendChat(\'Покажи DAU\')">📈 DAU</button><button onclick="sendChat(\'Сравни с Beta\')">⚖️ Сравнение</button><button onclick="sendChat(\'Акция -20%\')">🏷️ Акция</button><button onclick="sendChat(\'Retention\')">🔄 Retention</button></div>';
     ms.scrollTop=ms.scrollHeight;
   },1200);
 }
+
+
 function chatChart(id,type){
-  var c=document.getElementById(id);if(!c)return;var t=DATA[currentTeam];
-  var o={responsive:true,maintainAspectRatio:false,scales:{x:{grid:{display:false},ticks:{font:{size:9},maxTicksLimit:8}},y:{grid:{color:'#f3f4f6'},ticks:{font:{size:9}}}},plugins:{legend:{labels:{font:{size:10}}}}};
-  if(type==='line'){new Chart(c,{type:'line',data:{labels:DAYS_30,datasets:[{label:'DAU',data:t.dau,borderColor:'#3b82f6',backgroundColor:'#3b82f615',fill:true,tension:.3,pointRadius:1}]},options:o});}
-  else if(type==='cmp'){new Chart(c,{type:'line',data:{labels:DAYS_30,datasets:[{label:'Alpha',data:DATA.alpha.dau,borderColor:'#3b82f6',tension:.3,pointRadius:1},{label:'Beta',data:DATA.beta.dau,borderColor:'#f59e0b',tension:.3,pointRadius:1}]},options:o});}
-  else if(type==='ret'){new Chart(c,{type:'bar',data:{labels:['D0','D1','D7','D14','D21','D28','D35'],datasets:[{data:t.retention,backgroundColor:t.retention.map(function(v){return v>30?'#3b82f6':v>20?'#f59e0b':'#ef4444';}),borderRadius:4}]},options:Object.assign({},o,{plugins:{legend:{display:false}}})});}
-  else if(type==='promo'){var b=Array.from({length:14},function(){return t.revenue/30;}),p=b.map(function(v,i){return v*(i<3?0.85:1.15);});new Chart(c,{type:'line',data:{labels:Array.from({length:14},function(_,i){return 'Д'+(i+1);}),datasets:[{label:'Без акции',data:b,borderColor:'#9ca3af',borderDash:[4,4],pointRadius:0},{label:'Акция',data:p,borderColor:'#10b981',pointRadius:1,tension:.3}]},options:o});}
+  var c=document.getElementById(id);if(!c)return;
+  var t=DATA[currentTeam];
+  var o={responsive:true,maintainAspectRatio:false,
+    scales:{x:{grid:{display:false},ticks:{font:{size:9},maxTicksLimit:8}},y:{grid:{color:'#f3f4f6'},ticks:{font:{size:9}}}},
+    plugins:{legend:{labels:{font:{size:10}}}}};
+  if(type==='line'){
+    new Chart(c,{type:'line',data:{labels:DAYS_30,datasets:[{label:'DAU',data:t.dau,borderColor:'#3b82f6',backgroundColor:'#3b82f615',fill:true,tension:.3,pointRadius:1}]},options:o});
+  } else if(type==='cmp'){
+    new Chart(c,{type:'line',data:{labels:DAYS_30,datasets:[{label:'Alpha',data:DATA.alpha.dau,borderColor:'#3b82f6',tension:.3,pointRadius:1},{label:'Beta',data:DATA.beta.dau,borderColor:'#f59e0b',tension:.3,pointRadius:1}]},options:o});
+  } else if(type==='ret'){
+    new Chart(c,{type:'bar',data:{labels:['D0','D1','D7','D14','D21','D28','D35'],datasets:[{data:t.retention,backgroundColor:t.retention.map(function(v){return v>30?'#3b82f6':v>20?'#f59e0b':'#ef4444';}),borderRadius:4}]},options:Object.assign({},o,{plugins:{legend:{display:false}}})});
+  } else if(type==='promo'){
+    var b=Array.from({length:14},function(){return t.revenue/30;});
+    var p=b.map(function(v,i){return v*(i<3?0.85:1.15);});
+    new Chart(c,{type:'line',data:{labels:Array.from({length:14},function(_,i){return 'Д'+(i+1);}),datasets:[{label:'Без акции',data:b,borderColor:'#9ca3af',borderDash:[4,4],pointRadius:0},{label:'Акция',data:p,borderColor:'#10b981',pointRadius:1,tension:.3}]},options:o});
+  }
 }
 
 showPage('dashboard',document.querySelector('#sideNav button.active'));
 
-}
