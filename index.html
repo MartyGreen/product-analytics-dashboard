@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Analytics — AI Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo"><span>📊</span> Analytics Hub</div>
+  <select class="team-selector" id="teamSelector">
+    <option>🏢 Команда Alpha</option>
+    <option>🏢 Команда Beta</option>
+    <option>🏢 Команда Gamma</option>
+  </select>
+  <nav id="sideNav">
+    <button class="active" data-page="dashboard"><span class="icon">📈</span>Дашборд</button>
+    <button data-page="explorer"><span class="icon">🔍</span>Explorer</button>
+    <button data-page="modeling"><span class="icon">🧮</span>Юнит-экономика</button>
+    <button data-page="funnel"><span class="icon">🎯</span>Воронка</button>
+    <button data-page="compare"><span class="icon">⚖️</span>Сравнение</button>
+    <button data-page="chat"><span class="icon">🤖</span>AI-ассистент</button>
+  </nav>
+  <div class="user-block">
+    <div class="name">Алексей Варакшин</div>
+    Product Manager
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+<div class="topbar">
+  <h1 id="pageTitle">📈 Дашборд</h1>
+  <div class="controls">
+    <select id="periodSelect">
+      <option>Последние 7 дней</option>
+      <option selected>Последние 30 дней</option>
+      <option>Последние 90 дней</option>
+      <option>Этот месяц</option>
+    </select>
+    <button class="primary" onclick="showPage('chat',null)">🤖 Спросить агента</button>
+  </div>
+</div>
+<div class="content" id="content"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
