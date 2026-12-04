@@ -11,19 +11,19 @@
 
 <!-- SIDEBAR -->
 <aside class="sidebar">
-  <div class="logo"><span>📊</span> Analytics Hub</div>
+  <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#835DE1"/><circle cx="10" cy="10" r="4" fill="#fff"/></svg> Product Analytics</div>
   <select class="team-selector" id="teamSelector">
     <option>🏢 Команда Alpha</option>
     <option>🏢 Команда Beta</option>
     <option>🏢 Команда Gamma</option>
   </select>
   <nav id="sideNav">
-    <button class="active" data-page="dashboard"><span class="icon">📈</span>Дашборд</button>
-    <button data-page="explorer"><span class="icon">🔍</span>Explorer</button>
-    <button data-page="modeling"><span class="icon">🧮</span>Юнит-экономика</button>
-    <button data-page="funnel"><span class="icon">🎯</span>Воронка</button>
-    <button data-page="compare"><span class="icon">⚖️</span>Сравнение</button>
-    <button data-page="chat"><span class="icon">🤖</span>AI-ассистент</button>
+    <button class="active" data-page="dashboard"><span class="icon">◉</span>Дашборд</button>
+    <button data-page="explorer"><span class="icon">⬡</span>Explorer</button>
+    <button data-page="modeling"><span class="icon">△</span>Юнит-экономика</button>
+    <button data-page="funnel"><span class="icon">▽</span>Воронка</button>
+    <button data-page="compare"><span class="icon">◫</span>Сравнение</button>
+    <button data-page="chat"><span class="icon">◎</span>AI-ассистент</button>
   </nav>
   <div class="user-block">
     <div class="name">Алексей Варакшин</div>
@@ -34,7 +34,7 @@
 <!-- MAIN -->
 <div class="main">
 <div class="topbar">
-  <h1 id="pageTitle">📈 Дашборд</h1>
+  <h1 id="pageTitle">Дашборд</h1>
   <div class="controls">
     <select id="periodSelect">
       <option>Последние 7 дней</option>
@@ -42,7 +42,7 @@
       <option>Последние 90 дней</option>
       <option>Этот месяц</option>
     </select>
-    <button class="primary" onclick="showPage('chat',null)">🤖 Спросить агента</button>
+    <button class="primary" onclick="showPage('chat',null)">Спросить агента</button>
   </div>
 </div>
 <div class="content" id="content"></div>
