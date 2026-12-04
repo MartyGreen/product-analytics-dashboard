@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Product Analytics — AI Dashboard</title>
+<title>Аналитика продукта</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,17 +13,17 @@
 <aside class="sidebar">
   <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#835DE1"/><circle cx="10" cy="10" r="4" fill="#fff"/></svg> Product Analytics</div>
   <select class="team-selector" id="teamSelector">
-    <option>🏢 Команда Alpha</option>
-    <option>🏢 Команда Beta</option>
-    <option>🏢 Команда Gamma</option>
+    <option>Команда Alpha</option>
+    <option>Команда Beta</option>
+    <option>Команда Gamma</option>
   </select>
   <nav id="sideNav">
-    <button class="active" data-page="dashboard"><span class="icon">◉</span>Дашборд</button>
-    <button data-page="explorer"><span class="icon">⬡</span>Explorer</button>
-    <button data-page="modeling"><span class="icon">△</span>Юнит-экономика</button>
+    <button class="active" data-page="dashboard"><span class="icon">◉</span>Обзор</button>
+    <button data-page="explorer"><span class="icon">⬡</span>Каталог метрик</button>
+    <button data-page="modeling"><span class="icon">△</span>Экономика</button>
     <button data-page="funnel"><span class="icon">▽</span>Воронка</button>
     <button data-page="compare"><span class="icon">◫</span>Сравнение</button>
-    <button data-page="chat"><span class="icon">◎</span>AI-ассистент</button>
+    <button data-page="chat"><span class="icon">◎</span>AI-помощник</button>
   </nav>
   <div class="user-block">
     <div class="name">Алексей Варакшин</div>
@@ -34,7 +34,7 @@
 <!-- MAIN -->
 <div class="main">
 <div class="topbar">
-  <h1 id="pageTitle">Дашборд</h1>
+  <h1 id="pageTitle">Обзор</h1>
   <div class="controls">
     <select id="periodSelect">
       <option>Последние 7 дней</option>
@@ -42,7 +42,7 @@
       <option>Последние 90 дней</option>
       <option>Этот месяц</option>
     </select>
-    <button class="primary" onclick="showPage('chat',null)">Спросить агента</button>
+    <button class="primary" onclick="showPage('chat',null)">Задать вопрос</button>
   </div>
 </div>
 <div class="content" id="content"></div>

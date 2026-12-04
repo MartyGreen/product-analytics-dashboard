@@ -13,25 +13,25 @@ var DATA = {
     funnel:{steps:['Визит','Регистрация','Активация','Покупка','Повтор'],vals:[100,40,28,12,5.1]},cac:10,churn:4,margin:72}
 };
 var METRICS_CATALOG = [
-  {name:'DAU',desc:'Daily Active Users',cat:'Engagement',val:'12,450',chg:'+3.2%',up:true},
-  {name:'WAU',desc:'Weekly Active Users',cat:'Engagement',val:'34,200',chg:'+2.1%',up:true},
-  {name:'MAU',desc:'Monthly Active Users',cat:'Engagement',val:'89,200',chg:'+1.8%',up:true},
-  {name:'Session Duration',desc:'Средняя длительность сессии',cat:'Engagement',val:'4m 32s',chg:'+5.4%',up:true},
-  {name:'Retention D1',desc:'Возврат на следующий день',cat:'Retention',val:'42%',chg:'-1.2%',up:false},
-  {name:'Retention D7',desc:'Возврат через 7 дней',cat:'Retention',val:'28%',chg:'+0.5%',up:true},
-  {name:'MRR',desc:'Monthly Recurring Revenue',cat:'Revenue',val:'$142,500',chg:'+5.1%',up:true},
-  {name:'ARPU',desc:'Average Revenue Per User',cat:'Revenue',val:'$22',chg:'+2.3%',up:true},
-  {name:'LTV',desc:'Lifetime Value',cat:'Revenue',val:'$298',chg:'+4.1%',up:true},
-  {name:'CAC',desc:'Customer Acquisition Cost',cat:'Unit Econ',val:'$12',chg:'-3.0%',up:true},
-  {name:'LTV/CAC',desc:'Соотношение LTV к CAC',cat:'Unit Econ',val:'24.8x',chg:'+7.2%',up:true},
-  {name:'Churn Rate',desc:'Отток за месяц',cat:'Retention',val:'5%',chg:'+0.3%',up:false},
-  {name:'Conversion',desc:'Визит → Покупка',cat:'Conversion',val:'8%',chg:'+1.1%',up:true},
-  {name:'Activation',desc:'Регистрация → Активация',cat:'Conversion',val:'62.8%',chg:'+2.4%',up:true}
+  {name:'Активных сегодня',desc:'Сколько людей заходили сегодня',cat:'Вовлечённость',val:'12 450',chg:'+3.2%',up:true},
+  {name:'Активных за неделю',desc:'Уникальные пользователи за 7 дней',cat:'Вовлечённость',val:'34 200',chg:'+2.1%',up:true},
+  {name:'Активных за месяц',desc:'Уникальные пользователи за 30 дней',cat:'Вовлечённость',val:'89 200',chg:'+1.8%',up:true},
+  {name:'Время в продукте',desc:'Сколько минут в среднем проводят за сессию',cat:'Вовлечённость',val:'4м 32с',chg:'+5.4%',up:true},
+  {name:'Вернулись на 2-й день',desc:'Доля тех, кто пришёл снова на следующий день',cat:'Возвраты',val:'42%',chg:'-1.2%',up:false},
+  {name:'Вернулись через неделю',desc:'Доля тех, кто вернулся через 7 дней',cat:'Возвраты',val:'28%',chg:'+0.5%',up:true},
+  {name:'Выручка за месяц',desc:'Регулярный доход за последний месяц',cat:'Деньги',val:'$142 500',chg:'+5.1%',up:true},
+  {name:'Средний чек',desc:'Сколько в среднем приносит один пользователь',cat:'Деньги',val:'$22',chg:'+2.3%',up:true},
+  {name:'Ценность клиента',desc:'Сколько клиент принесёт за всё время',cat:'Деньги',val:'$298',chg:'+4.1%',up:true},
+  {name:'Стоимость привлечения',desc:'Сколько стоит привлечь одного нового клиента',cat:'Экономика',val:'$12',chg:'-3.0%',up:true},
+  {name:'Окупаемость привлечения',desc:'Во сколько раз клиент ценнее, чем стоит привлечь',cat:'Экономика',val:'24.8x',chg:'+7.2%',up:true},
+  {name:'Уход пользователей',desc:'Доля ушедших за месяц',cat:'Возвраты',val:'5%',chg:'+0.3%',up:false},
+  {name:'Конверсия в покупку',desc:'Из всех посетителей — сколько купили',cat:'Воронка',val:'8%',chg:'+1.1%',up:true},
+  {name:'Активация',desc:'Из зарегистрированных — сколько начали пользоваться',cat:'Воронка',val:'62.8%',chg:'+2.4%',up:true}
 ];
 var charts = {};
 var currentTeam = 'alpha';
-var titles = {dashboard:'Дашборд',explorer:'Explorer метрик',modeling:'Юнит-экономика',
-  funnel:'Симулятор воронки',compare:'Сравнение команд',chat:'AI-ассистент'};
+var titles = {dashboard:'Обзор',explorer:'Каталог метрик',modeling:'Экономика продукта',
+  funnel:'Симулятор воронки',compare:'Сравнение команд',chat:'AI-помощник'};
 
 document.getElementById('sideNav').addEventListener('click', function(e){
   var btn=e.target.closest('button'); if(!btn)return; showPage(btn.dataset.page,btn);
@@ -82,17 +82,17 @@ function slider(id,label,val,min,max,step){
 
 function renderDashboard(el){
   var t=DATA[currentTeam],dl=t.dau[t.dau.length-1],dp=t.dau[t.dau.length-8],dc=((dl-dp)/dp*100).toFixed(1);
-  el.innerHTML='<div class="kpi-row">'+kpiCard('DAU',dl.toLocaleString('ru'),dc)+kpiCard('MAU',t.mau.toLocaleString('ru'),'+1.8')+kpiCard('Revenue','$'+t.revenue.toLocaleString('en'),'+5.1')+kpiCard('ARPU','$'+t.arpu,'+2.3')+kpiCard('Churn',t.churn+'%','+0.3',true)+'</div>'+
-    '<div class="chart-grid"><div class="chart-widget"><h3>DAU — 30 дней</h3><canvas id="cDAU"></canvas></div>'+
-    '<div class="chart-widget"><h3>Retention когорты</h3><canvas id="cRet"></canvas></div>'+
-    '<div class="chart-widget chart-full"><h3>Воронка конверсий</h3><div class="funnel-vis" id="funnelVis"></div></div>'+
-    '<div class="chart-widget"><h3>Revenue тренд</h3><canvas id="cRev"></canvas></div>'+
+  el.innerHTML='<div class="kpi-row">'+kpiCard('Активных сегодня',dl.toLocaleString('ru'),dc)+kpiCard('Активных за месяц',t.mau.toLocaleString('ru'),'+1.8')+kpiCard('Выручка','$'+t.revenue.toLocaleString('en'),'+5.1')+kpiCard('Средний чек','$'+t.arpu,'+2.3')+kpiCard('Уходят',t.churn+'%','+0.3',true)+'</div>'+
+    '<div class="chart-grid"><div class="chart-widget"><h3>Активные пользователи за месяц</h3><canvas id="cDAU"></canvas></div>'+
+    '<div class="chart-widget"><h3>Возвращаемость по дням</h3><canvas id="cRet"></canvas></div>'+
+    '<div class="chart-widget chart-full"><h3>Путь пользователя: от визита до повторной покупки</h3><div class="funnel-vis" id="funnelVis"></div></div>'+
+    '<div class="chart-widget"><h3>Динамика выручки</h3><canvas id="cRev"></canvas></div>'+
     '<div class="chart-widget"><h3>Новые пользователи</h3><canvas id="cNew"></canvas></div></div>';
-  charts.dau=new Chart(document.getElementById('cDAU'),{type:'line',data:{labels:DAYS_30,datasets:[{label:'DAU',data:t.dau,borderColor:'#835DE1',backgroundColor:'rgba(131,93,225,.08)',fill:true,tension:.3,pointRadius:1}]},options:chartOpts()});
-  charts.ret=new Chart(document.getElementById('cRet'),{type:'bar',data:{labels:['D0','D1','D7','D14','D21','D28','D35'],datasets:[{label:'Retention %',data:t.retention,backgroundColor:t.retention.map(function(v){return v>30?'#835DE1':v>20?'#A57BEC':'#D84D4D';}),borderRadius:4}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
+  charts.dau=new Chart(document.getElementById('cDAU'),{type:'line',data:{labels:DAYS_30,datasets:[{label:'Активных',data:t.dau,borderColor:'#835DE1',backgroundColor:'rgba(131,93,225,.08)',fill:true,tension:.3,pointRadius:1}]},options:chartOpts()});
+  charts.ret=new Chart(document.getElementById('cRet'),{type:'bar',data:{labels:['Старт','День 1','День 7','День 14','День 21','День 28','День 35'],datasets:[{label:'Вернулись (%)',data:t.retention,backgroundColor:t.retention.map(function(v){return v>30?'#835DE1':v>20?'#A57BEC':'#D84D4D';}),borderRadius:4}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
   renderFunnelVis('funnelVis',t.funnel);
-  charts.rev=new Chart(document.getElementById('cRev'),{type:'line',data:{labels:DAYS_30,datasets:[{label:'Revenue/день',data:randArr(t.revenue/30,t.revenue/30*0.1),borderColor:'#3F9180',backgroundColor:'rgba(63,145,128,.08)',fill:true,tension:.3,pointRadius:1}]},options:chartOpts()});
-  charts.newu=new Chart(document.getElementById('cNew'),{type:'bar',data:{labels:DAYS_30,datasets:[{label:'Новые',data:randArr(420,80),backgroundColor:'#A57BEC',borderRadius:3}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
+  charts.rev=new Chart(document.getElementById('cRev'),{type:'line',data:{labels:DAYS_30,datasets:[{label:'Выручка/день',data:randArr(t.revenue/30,t.revenue/30*0.1),borderColor:'#3F9180',backgroundColor:'rgba(63,145,128,.08)',fill:true,tension:.3,pointRadius:1}]},options:chartOpts()});
+  charts.newu=new Chart(document.getElementById('cNew'),{type:'bar',data:{labels:DAYS_30,datasets:[{label:'Новых',data:randArr(420,80),backgroundColor:'#A57BEC',borderRadius:3}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
 }
 
 function renderExplorer(el){
@@ -118,7 +118,7 @@ function renderMetricList(q,cat){
 
 function renderModeling(el){
   var t=DATA[currentTeam];
-  el.innerHTML='<div class="model-layout"><div class="panel"><div class="section-title">Параметры</div>'+slider('mARPU','ARPU ($)',t.arpu,5,60,1)+slider('mCAC','CAC ($)',t.cac,3,50,1)+slider('mChurn','Churn (%)',t.churn,1,20,0.5)+slider('mMargin','Margin (%)',t.margin,30,90,1)+slider('mFixed','Fixed ($k/мес)',50,10,200,5)+'<div style="margin-top:12px;font-size:11px;color:#949494">Двигай слайдеры — мгновенный пересчёт</div></div><div class="panel"><div class="section-title">Результаты</div><div id="modelVerdict"></div><div class="result-cards" id="modelCards"></div><div class="chart-widget" style="border:none;padding:0"><h3>Sensitivity: LTV/CAC</h3><canvas id="cSens" style="max-height:220px"></canvas></div><div class="chart-widget" style="border:none;padding:0;margin-top:16px"><h3>Payback Period</h3><canvas id="cPay" style="max-height:180px"></canvas></div></div></div>';
+  el.innerHTML='<div class="model-layout"><div class="panel"><div class="section-title">Настройки</div>'+slider('mARPU','Средний чек ($)',t.arpu,5,60,1)+slider('mCAC','Стоимость привлечения ($)',t.cac,3,50,1)+slider('mChurn','Уходят за месяц (%)',t.churn,1,20,0.5)+slider('mMargin','Маржа (%)',t.margin,30,90,1)+slider('mFixed','Постоянные расходы ($K/мес)',50,10,200,5)+'<div style="margin-top:12px;font-size:11px;color:#949494">Двигай ползунки — результат пересчитывается сразу</div></div><div class="panel"><div class="section-title">Результат</div><div id="modelVerdict"></div><div class="result-cards" id="modelCards"></div><div class="chart-widget" style="border:none;padding:0"><h3>Как меняется окупаемость при разном уровне ухода</h3><canvas id="cSens" style="max-height:220px"></canvas></div><div class="chart-widget" style="border:none;padding:0;margin-top:16px"><h3>Когда окупится привлечение клиента</h3><canvas id="cPay" style="max-height:180px"></canvas></div></div></div>';
   document.querySelectorAll('.model-layout input[type=range]').forEach(function(inp){
     inp.addEventListener('input',function(){inp.closest('.param-group').querySelector('span').textContent=inp.value;recalcModel();});
   });
@@ -130,15 +130,15 @@ function recalcModel(){
   var arpu=gv('mARPU'),cac=gv('mCAC'),churn=gv('mChurn')/100,margin=gv('mMargin')/100,fk=gv('mFixed')*1000;
   var ltv=arpu*margin/churn,ratio=ltv/cac,payback=cac/(arpu*margin),be=Math.ceil(fk/(arpu*margin-cac*churn));
   var cls=ratio>=3?'good':ratio>=1.5?'warn':'bad';
-  var msg={good:'✅ Здоровая юнит-экономика! LTV/CAC > 3',warn:'⚠️ На грани — снижайте CAC',bad:'🚨 Не сходится — нужны изменения'};
-  document.getElementById('modelVerdict').innerHTML='<div class="verdict '+cls+'">'+msg[cls]+' ('+ratio.toFixed(1)+'x)</div>';
-  document.getElementById('modelCards').innerHTML=rc('LTV','$'+ltv.toFixed(0),cls)+rc('LTV/CAC',ratio.toFixed(1)+'x',cls)+rc('Payback',payback.toFixed(1)+' мес',payback<6?'good':payback<12?'warn':'bad')+rc('Break-even',be>0?be+' users':'∞',be>0&&be<10000?'good':'warn');
+  var msg={good:'✅ Отлично! Привлечение клиентов окупается с запасом',warn:'⚠️ На грани — стоит снизить расходы на привлечение',bad:'🚨 Не окупается — нужно менять подход'};
+  document.getElementById('modelVerdict').innerHTML='<div class="verdict '+cls+'">'+msg[cls]+' (в '+ratio.toFixed(1)+' раз)</div>';
+  document.getElementById('modelCards').innerHTML=rc('Ценность клиента','$'+ltv.toFixed(0),cls)+rc('Окупаемость привлечения','в '+ratio.toFixed(1)+' раз',cls)+rc('Когда вернётся',payback.toFixed(1)+' мес',payback<6?'good':payback<12?'warn':'bad')+rc('Безубыточность',be>0?be+' клиентов':'∞',be>0&&be<10000?'good':'warn');
   if(charts.sens)charts.sens.destroy();
   var cr=[2,3,4,5,6,7,8,10,12,15],lc=cr.map(function(c){return arpu*margin/(c/100)/cac;});
-  charts.sens=new Chart(document.getElementById('cSens'),{type:'line',data:{labels:cr.map(function(c){return c+'%';}),datasets:[{label:'LTV/CAC',data:lc,borderColor:'#835DE1',tension:.3,pointRadius:3},{label:'Порог 3x',data:cr.map(function(){return 3;}),borderColor:'#D84D4D',borderDash:[5,5],pointRadius:0}]},options:chartOpts()});
+  charts.sens=new Chart(document.getElementById('cSens'),{type:'line',data:{labels:cr.map(function(c){return c+'%';}),datasets:[{label:'Окупаемость',data:lc,borderColor:'#835DE1',tension:.3,pointRadius:3},{label:'Минимум для здоровья (3x)',data:cr.map(function(){return 3;}),borderColor:'#D84D4D',borderDash:[5,5],pointRadius:0}]},options:chartOpts()});
   if(charts.payb)charts.payb.destroy();
   var mo=Array.from({length:18},function(_,i){return i+1;}),cv=mo.map(function(m){return m*arpu*margin;});
-  charts.payb=new Chart(document.getElementById('cPay'),{type:'bar',data:{labels:mo.map(function(m){return 'M'+m;}),datasets:[{data:cv,backgroundColor:cv.map(function(v){return v>=cac?'#3F9180':'#A57BEC';}),borderRadius:3}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
+  charts.payb=new Chart(document.getElementById('cPay'),{type:'bar',data:{labels:mo.map(function(m){return 'Мес '+m;}),datasets:[{data:cv,backgroundColor:cv.map(function(v){return v>=cac?'#3F9180':'#A57BEC';}),borderRadius:3}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
 }
 
 
@@ -149,7 +149,7 @@ function renderFunnel(el){
     sh+='<div class="param-group"><label>Конверсия <span>'+bv[i]+'%</span></label>';
     sh+='<input type="range" class="fConv" data-idx="'+i+'" value="'+bv[i]+'" min="0.5" max="'+Math.min(bv[i]*3,100)+'" step="0.5"></div></div>';
   }
-  el.innerHTML='<div class="funnel-sim-layout"><div class="panel"><div class="section-title">Параметры воронки</div><div class="param-group"><label>Трафик/день <span>1000</span></label><input type="range" id="fTraffic" value="1000" min="100" max="10000" step="100"></div>'+sh+'<div style="font-size:11px;color:#949494;margin-top:8px">Измени конверсию — увидишь влияние</div></div><div class="panel"><div class="section-title">Прогноз</div><div class="result-cards" id="funnelResults"></div><div class="chart-widget" style="border:none;padding:0"><h3>Текущая vs Сценарий</h3><canvas id="cFC" style="max-height:240px"></canvas></div><div class="chart-widget" style="border:none;padding:0;margin-top:16px"><h3>Revenue impact</h3><canvas id="cFR" style="max-height:180px"></canvas></div></div></div>';
+  el.innerHTML='<div class="funnel-sim-layout"><div class="panel"><div class="section-title">Настройки воронки</div><div class="param-group"><label>Посетителей в день <span>1000</span></label><input type="range" id="fTraffic" value="1000" min="100" max="10000" step="100"></div>'+sh+'<div style="font-size:11px;color:#949494;margin-top:8px">Меняй проценты — смотри, как это повлияет на деньги</div></div><div class="panel"><div class="section-title">Прогноз</div><div class="result-cards" id="funnelResults"></div><div class="chart-widget" style="border:none;padding:0"><h3>Сейчас и что будет если…</h3><canvas id="cFC" style="max-height:240px"></canvas></div><div class="chart-widget" style="border:none;padding:0;margin-top:16px"><h3>Как изменится выручка</h3><canvas id="cFR" style="max-height:180px"></canvas></div></div></div>';
   el.querySelectorAll('input[type=range]').forEach(function(inp){
     inp.addEventListener('input',function(){
       inp.closest('.param-group').querySelector('span').textContent=inp.value;
@@ -164,12 +164,12 @@ function recalcFunnel(bv){
   document.querySelectorAll('.fConv').forEach(function(inp){nv.push(parseFloat(inp.value));});
   var bP=Math.round(tr*bv[3]/100),nP=Math.round(tr*(nv[3]||0)/100);
   var bR=bP*t.arpu,nR=nP*t.arpu,d=(nR-bR)*30;
-  document.getElementById('funnelResults').innerHTML=rc('Было/день',bP,'good')+rc('Сценарий/день',nP,nP>=bP?'good':'bad')+rc('Revenue/день','$'+nR,nR>=bR?'good':'warn')+rc('Δ Revenue/мес','$'+(d>=0?'+':'')+d,d>=0?'good':'bad');
+  document.getElementById('funnelResults').innerHTML=rc('Покупок сейчас/день',bP,'good')+rc('Покупок по сценарию/день',nP,nP>=bP?'good':'bad')+rc('Выручка/день','$'+nR,nR>=bR?'good':'warn')+rc('Разница за месяц','$'+(d>=0?'+':'')+d,d>=0?'good':'bad');
   if(charts.fcomp)charts.fcomp.destroy();
-  charts.fcomp=new Chart(document.getElementById('cFC'),{type:'bar',data:{labels:t.funnel.steps,datasets:[{label:'Текущая',data:bv,backgroundColor:'rgba(131,93,225,.3)',borderColor:'#835DE1',borderWidth:1,borderRadius:4},{label:'Сценарий',data:nv,backgroundColor:'rgba(63,145,128,.3)',borderColor:'#3F9180',borderWidth:1,borderRadius:4}]},options:chartOpts()});
+  charts.fcomp=new Chart(document.getElementById('cFC'),{type:'bar',data:{labels:t.funnel.steps,datasets:[{label:'Сейчас',data:bv,backgroundColor:'rgba(131,93,225,.3)',borderColor:'#835DE1',borderWidth:1,borderRadius:4},{label:'Если изменить',data:nv,backgroundColor:'rgba(63,145,128,.3)',borderColor:'#3F9180',borderWidth:1,borderRadius:4}]},options:chartOpts()});
   if(charts.frev)charts.frev.destroy();
-  var days=Array.from({length:30},function(_,i){return 'Д'+(i+1);});
-  charts.frev=new Chart(document.getElementById('cFR'),{type:'line',data:{labels:days,datasets:[{label:'Было',data:days.map(function(){return bR;}),borderColor:'#949494',borderDash:[4,4],pointRadius:0},{label:'Сценарий',data:days.map(function(){return nR;}),borderColor:'#3F9180',pointRadius:0}]},options:chartOpts()});
+  var days=Array.from({length:30},function(_,i){return 'День '+(i+1);});
+  charts.frev=new Chart(document.getElementById('cFR'),{type:'line',data:{labels:days,datasets:[{label:'Как сейчас',data:days.map(function(){return bR;}),borderColor:'#949494',borderDash:[4,4],pointRadius:0},{label:'Если изменить',data:days.map(function(){return nR;}),borderColor:'#3F9180',pointRadius:0}]},options:chartOpts()});
 }
 
 
@@ -189,26 +189,31 @@ function recalcCompare(){
   var a=DATA[document.getElementById('cmpA').value],b=DATA[document.getElementById('cmpB').value];
   var na=document.getElementById('cmpA').selectedOptions[0].text,nb=document.getElementById('cmpB').selectedOptions[0].text;
   var el=document.getElementById('cmpOut');
-  el.innerHTML='<div class="kpi-row">'+cmpKpi('DAU',a.dau[29],b.dau[29],na,nb)+cmpKpi('MAU',a.mau,b.mau,na,nb)+cmpKpi('Revenue',a.revenue,b.revenue,na,nb,'$')+cmpKpi('ARPU',a.arpu,b.arpu,na,nb,'$')+cmpKpi('Churn',a.churn,b.churn,na,nb,'',true)+'</div><div class="compare-grid"><div class="chart-widget"><h3>DAU</h3><canvas id="cCD"></canvas></div><div class="chart-widget"><h3>Retention</h3><canvas id="cCR"></canvas></div><div class="chart-widget"><h3>'+na+'</h3><div class="funnel-vis" id="fCA"></div></div><div class="chart-widget"><h3>'+nb+'</h3><div class="funnel-vis" id="fCB"></div></div></div>';
+  el.innerHTML='<div class="kpi-row">'+cmpKpi('Активных сегодня',a.dau[29],b.dau[29],na,nb)+cmpKpi('За месяц',a.mau,b.mau,na,nb)+cmpKpi('Выручка',a.revenue,b.revenue,na,nb,'$')+cmpKpi('Средний чек',a.arpu,b.arpu,na,nb,'$')+cmpKpi('Уходят',a.churn,b.churn,na,nb,'',true)+'</div><div class="compare-grid"><div class="chart-widget"><h3>Активные пользователи</h3><canvas id="cCD"></canvas></div><div class="chart-widget"><h3>Возвращаемость</h3><canvas id="cCR"></canvas></div><div class="chart-widget"><h3>Воронка: '+na+'</h3><div class="funnel-vis" id="fCA"></div></div><div class="chart-widget"><h3>Воронка: '+nb+'</h3><div class="funnel-vis" id="fCB"></div></div></div>';
   if(charts.cmpD)charts.cmpD.destroy();
   if(charts.cmpR)charts.cmpR.destroy();
   charts.cmpD=new Chart(document.getElementById('cCD'),{type:'line',data:{labels:DAYS_30,datasets:[{label:na,data:a.dau,borderColor:'#835DE1',tension:.3,pointRadius:1},{label:nb,data:b.dau,borderColor:'#A57BEC',tension:.3,pointRadius:1}]},options:chartOpts()});
-  charts.cmpR=new Chart(document.getElementById('cCR'),{type:'line',data:{labels:['D0','D1','D7','D14','D21','D28','D35'],datasets:[{label:na,data:a.retention,borderColor:'#835DE1',tension:.3},{label:nb,data:b.retention,borderColor:'#A57BEC',tension:.3}]},options:chartOpts()});
+  charts.cmpR=new Chart(document.getElementById('cCR'),{type:'line',data:{labels:['Старт','День 1','День 7','День 14','День 21','День 28','День 35'],datasets:[{label:na,data:a.retention,borderColor:'#835DE1',tension:.3},{label:nb,data:b.retention,borderColor:'#A57BEC',tension:.3}]},options:chartOpts()});
   renderFunnelVis('fCA',a.funnel);
   renderFunnelVis('fCB',b.funnel);
 }
 
 
 var CHAT_RESP={
-  'dau':{t:'DAU за 30 дней. Средний ~12,450. Рост +3.2% WoW. Пики: ср-чт.',ch:'line'},
-  'сравни':{t:'Alpha ~12,450 (+3.2%) vs Beta ~8,100 (+5.8%). Beta растёт быстрее.',ch:'cmp'},
-  'юнит':{t:'LTV: $299 | CAC: $12 | LTV/CAC: 24.9x ✅ | Payback: 0.8 мес. Здоровая экономика!',ch:null},
-  'акци':{t:'Акция -20% (14д): uplift +18-25%, +340 подписчиков. Revenue: -$4.2K→+$12.8K/кв. ROI 2.1x ✅',ch:'promo'},
-  'retention':{t:'D1: 42% ✅ | D7: 28% ⚠️ ниже 30% | D30: 18%. Рекомендую A/B тест онбординга.',ch:'ret'}
+  'dau':{t:'За последний месяц в среднем заходили ~12 450 человек в день. Рост +3.2% за неделю. Больше всего людей в среду-четверг.',ch:'line'},
+  'активн':{t:'За последний месяц в среднем заходили ~12 450 человек в день. Рост +3.2% за неделю. Больше всего людей в среду-четверг.',ch:'line'},
+  'сколько':{t:'За последний месяц в среднем заходили ~12 450 человек в день. Рост +3.2% за неделю. Больше всего людей в среду-четверг.',ch:'line'},
+  'сравни':{t:'Alpha — 12 450 активных (+3.2%), Beta — 8 100 (+5.8%). Beta пока меньше, но растёт быстрее.',ch:'cmp'},
+  'юнит':{t:'Один клиент за всё время приносит $299. Привлечение стоит $12. То есть каждый клиент окупается в 25 раз — это отлично! Деньги возвращаются за 0.8 месяца.',ch:null},
+  'эконом':{t:'Один клиент за всё время приносит $299. Привлечение стоит $12. То есть каждый клиент окупается в 25 раз — это отлично! Деньги возвращаются за 0.8 месяца.',ch:null},
+  'акци':{t:'Если запустить акцию −20% на 14 дней: ожидаем +18-25% к продажам и +340 новых клиентов. Выручка сначала просядет на $4.2K, но потом отобьётся и даст +$12.8K за квартал.',ch:'promo'},
+  'retention':{t:'На следующий день возвращаются 42% — это хорошо. Через неделю — 28%, чуть ниже нормы (30%). Через месяц — 18%. Стоит попробовать улучшить первый опыт новых пользователей.',ch:'ret'},
+  'возвращ':{t:'На следующий день возвращаются 42% — это хорошо. Через неделю — 28%, чуть ниже нормы (30%). Через месяц — 18%. Стоит попробовать улучшить первый опыт новых пользователей.',ch:'ret'},
+  'возврат':{t:'На следующий день возвращаются 42% — это хорошо. Через неделю — 28%, чуть ниже нормы (30%). Через месяц — 18%. Стоит попробовать улучшить первый опыт новых пользователей.',ch:'ret'}
 };
 
 function renderChat(el){
-  el.innerHTML='<div class="chat-container"><div class="chat-messages" id="chatMsgs"><div class="chat-msg bot"><div class="sender">AI-ассистент</div><div class="bubble">Привет! Могу показать метрики, построить графики, рассчитать юнит-экономику или смоделировать акцию.</div><div class="chat-suggestions"><button onclick="sendChat(\'Покажи DAU\')">DAU</button><button onclick="sendChat(\'Сравни с Beta\')">Сравнение</button><button onclick="sendChat(\'Юнит-экономика\')">Юнит</button><button onclick="sendChat(\'Акция -20%\')">Акция</button><button onclick="sendChat(\'Retention\')">Retention</button></div></div></div><div class="chat-input-row"><input type="text" id="chatInput" placeholder="Спроси про метрики..."><button onclick="sendChat()">Отправить</button></div></div>';
+  el.innerHTML='<div class="chat-container"><div class="chat-messages" id="chatMsgs"><div class="chat-msg bot"><div class="sender">AI-помощник</div><div class="bubble">Привет! Спроси меня о чём угодно: сколько пользователей, как дела с выручкой, стоит ли запускать акцию — разберёмся вместе.</div><div class="chat-suggestions"><button onclick="sendChat(\'Сколько активных?\')">Активные</button><button onclick="sendChat(\'Сравни команды\')">Сравнение</button><button onclick="sendChat(\'Юнит-экономика\')">Экономика</button><button onclick="sendChat(\'Акция -20%\')">Акция</button><button onclick="sendChat(\'Кто возвращается?\')">Возвраты</button></div></div></div><div class="chat-input-row"><input type="text" id="chatInput" placeholder="Спроси что угодно про продукт…"><button onclick="sendChat()">Отправить</button></div></div>';
   document.getElementById('chatInput').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat();});
 }
 
@@ -219,9 +224,9 @@ function sendChat(text){
   ms.innerHTML+='<div class="chat-msg user"><div class="sender">Вы</div><div class="bubble">'+msg+'</div></div>';
   var key=null,ks=Object.keys(CHAT_RESP);
   for(var i=0;i<ks.length;i++){if(msg.toLowerCase().indexOf(ks[i])!==-1){key=ks[i];break;}}
-  var r=key?CHAT_RESP[key]:{t:'В полной версии обращусь к DWH. Попробуй: DAU, retention, юнит-экономику, акцию.',ch:null};
+  var r=key?CHAT_RESP[key]:{t:'В полной версии загляну в базу данных. Пока попробуй спросить: сколько активных, возвраты, экономику или акцию.',ch:null};
   var tid='t_'+Date.now();
-  ms.innerHTML+='<div class="chat-msg bot" id="'+tid+'"><div class="sender">AI-ассистент</div><div class="bubble" style="color:#949494">● ● ● Анализирую...</div></div>';
+  ms.innerHTML+='<div class="chat-msg bot" id="'+tid+'"><div class="sender">AI-помощник</div><div class="bubble" style="color:#949494">● ● ● Анализирую...</div></div>';
   ms.scrollTop=ms.scrollHeight;
   setTimeout(function(){
     var te=document.getElementById(tid);if(!te)return;
@@ -231,7 +236,7 @@ function sendChat(text){
       ch='<div class="chart-in-chat"><canvas id="'+cid+'"></canvas></div>';
       setTimeout(function(){chatChart(cid,r.ch);},60);
     }
-    te.innerHTML='<div class="sender">AI-ассистент</div><div class="bubble">'+r.t+ch+'</div><div class="chat-suggestions"><button onclick="sendChat(\'Покажи DAU\')">DAU</button><button onclick="sendChat(\'Сравни с Beta\')">Сравнение</button><button onclick="sendChat(\'Акция -20%\')">Акция</button><button onclick="sendChat(\'Retention\')">Retention</button></div>';
+    te.innerHTML='<div class="sender">AI-помощник</div><div class="bubble">'+r.t+ch+'</div><div class="chat-suggestions"><button onclick="sendChat(\'Сколько активных?\')">Активные</button><button onclick="sendChat(\'Сравни команды\')">Сравнение</button><button onclick="sendChat(\'Акция -20%\')">Акция</button><button onclick="sendChat(\'Кто возвращается?\')">Возвраты</button></div>';
     ms.scrollTop=ms.scrollHeight;
   },1200);
 }
@@ -244,15 +249,15 @@ function chatChart(id,type){
     scales:{x:{grid:{display:false},ticks:{font:{size:9},maxTicksLimit:8}},y:{grid:{color:'#EEEEEE'},ticks:{font:{size:9}}}},
     plugins:{legend:{labels:{font:{size:10}}}}};
   if(type==='line'){
-    new Chart(c,{type:'line',data:{labels:DAYS_30,datasets:[{label:'DAU',data:t.dau,borderColor:'#835DE1',backgroundColor:'#835DE115',fill:true,tension:.3,pointRadius:1}]},options:o});
+    new Chart(c,{type:'line',data:{labels:DAYS_30,datasets:[{label:'Активных',data:t.dau,borderColor:'#835DE1',backgroundColor:'#835DE115',fill:true,tension:.3,pointRadius:1}]},options:o});
   } else if(type==='cmp'){
     new Chart(c,{type:'line',data:{labels:DAYS_30,datasets:[{label:'Alpha',data:DATA.alpha.dau,borderColor:'#835DE1',tension:.3,pointRadius:1},{label:'Beta',data:DATA.beta.dau,borderColor:'#A57BEC',tension:.3,pointRadius:1}]},options:o});
   } else if(type==='ret'){
-    new Chart(c,{type:'bar',data:{labels:['D0','D1','D7','D14','D21','D28','D35'],datasets:[{data:t.retention,backgroundColor:t.retention.map(function(v){return v>30?'#835DE1':v>20?'#A57BEC':'#D84D4D';}),borderRadius:4}]},options:Object.assign({},o,{plugins:{legend:{display:false}}})});
+    new Chart(c,{type:'bar',data:{labels:['Старт','День 1','День 7','День 14','День 21','День 28','День 35'],datasets:[{data:t.retention,backgroundColor:t.retention.map(function(v){return v>30?'#835DE1':v>20?'#A57BEC':'#D84D4D';}),borderRadius:4}]},options:Object.assign({},o,{plugins:{legend:{display:false}}})});
   } else if(type==='promo'){
     var b=Array.from({length:14},function(){return t.revenue/30;});
     var p=b.map(function(v,i){return v*(i<3?0.85:1.15);});
-    new Chart(c,{type:'line',data:{labels:Array.from({length:14},function(_,i){return 'Д'+(i+1);}),datasets:[{label:'Без акции',data:b,borderColor:'#949494',borderDash:[4,4],pointRadius:0},{label:'Акция',data:p,borderColor:'#3F9180',pointRadius:1,tension:.3}]},options:o});
+    new Chart(c,{type:'line',data:{labels:Array.from({length:14},function(_,i){return 'День '+(i+1);}),datasets:[{label:'Без акции',data:b,borderColor:'#949494',borderDash:[4,4],pointRadius:0},{label:'С акцией',data:p,borderColor:'#3F9180',pointRadius:1,tension:.3}]},options:o});
   }
 }
 
