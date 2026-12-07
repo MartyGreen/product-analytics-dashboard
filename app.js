@@ -50,7 +50,7 @@ var METRICS_CATALOG = [
 var charts = {};
 var currentTeam = 'alpha';
 var titles = {dashboard:'Обзор',explorer:'Каталог метрик',modeling:'Экономика продукта',
-  funnel:'Симулятор воронки',compare:'Сравнение команд',chat:'AI-помощник'};
+  funnel:'Симулятор воронки',compare:'Сравнение команд',chat:'AI-помощник',feature:'Оценка фичи'};
 
 document.getElementById('sideNav').addEventListener('click', function(e){
   var btn=e.target.closest('button'); if(!btn)return; showPage(btn.dataset.page,btn);
@@ -66,7 +66,7 @@ function showPage(page,btn){
   document.getElementById('pageTitle').textContent=titles[page]||page;
   Object.values(charts).forEach(function(c){c.destroy();}); charts={};
   var el=document.getElementById('content');
-  var r={dashboard:renderDashboard,explorer:renderExplorer,modeling:renderModeling,funnel:renderFunnel,compare:renderCompare,chat:renderChat};
+  var r={dashboard:renderDashboard,explorer:renderExplorer,modeling:renderModeling,funnel:renderFunnel,compare:renderCompare,chat:renderChat,feature:renderFeature};
   (r[page]||r.dashboard)(el);
 }
 
@@ -306,6 +306,224 @@ function chatChart(id,type){
     var p=b.map(function(v,i){return v*(i<3?0.85:1.15);});
     new Chart(c,{type:'line',data:{labels:Array.from({length:14},function(_,i){return 'День '+(i+1);}),datasets:[{label:'Без акции',data:b,borderColor:'#949494',borderDash:[4,4],pointRadius:0},{label:'С акцией',data:p,borderColor:'#3F9180',pointRadius:1,tension:.3}]},options:o});
   }
+}
+
+/* ── Feature Evaluation: History Data ──────────── */
+var HIST_FEATURES = [
+  {name:'Автодополнение SQL',effort:3,impact:72,reach:60,confidence:80,result:'success'},
+  {name:'Экспорт в PDF',effort:1.5,impact:30,reach:45,confidence:90,result:'success'},
+  {name:'Дашборд аналитики',effort:8,impact:85,reach:70,confidence:65,result:'success'},
+  {name:'Версионирование запросов',effort:5,impact:40,reach:25,confidence:50,result:'mixed'},
+  {name:'Шаблоны запросов',effort:2,impact:55,reach:35,confidence:70,result:'mixed'},
+  {name:'Коллаборативная сессия',effort:12,impact:60,reach:20,confidence:30,result:'failed'},
+  {name:'Интеграция с Slack',effort:4,impact:35,reach:50,confidence:75,result:'success'},
+  {name:'AI-подсказки',effort:6,impact:90,reach:80,confidence:45,result:'success'},
+  {name:'Мобильное приложение',effort:14,impact:50,reach:30,confidence:40,result:'mixed'},
+  {name:'Горячие клавиши',effort:0.5,impact:20,reach:15,confidence:95,result:'success'},
+  {name:'Импорт из Google Sheets',effort:3,impact:45,reach:40,confidence:60,result:'mixed'},
+  {name:'Ролевая модель доступа',effort:7,impact:65,reach:55,confidence:70,result:'success'}
+];
+var GUARDRAILS_BY_TYPE = {
+  'Скорость / производительность':['P99 Latency ≤ +50мс','Время ответа API < 200мс','CPU ≤ +10%'],
+  'Новая функция':['Adoption > 15% за месяц','NPS не снижается','Тикеты в поддержку ≤ текущего'],
+  'Улучшение UX':['Task Success Rate +5%','Время до цели уменьшится','Кликов до цели не больше'],
+  'Монетизация':['ARPU не снижается','Churn ≤ +0.5%','Conversion ≥ текущей']
+};
+var READINESS_CHECKS = [
+  {id:'ck_design',label:'Дизайн согласован и передан'},
+  {id:'ck_api',label:'API-контракт описан'},
+  {id:'ck_flags',label:'Фича-флаги настроены'},
+  {id:'ck_metrics',label:'Метрики заведены в аналитику'},
+  {id:'ck_rollback',label:'План отката прописан'},
+  {id:'ck_docs',label:'Документация обновлена'},
+  {id:'ck_tests',label:'Тесты написаны (покрытие ≥80%)'}
+];
+
+function featureHTML(){
+  var left=
+    '<div class="panel fe-p"><div class="section-title">Контекст фичи</div>'+
+    '<div class="fe-field"><label>Проблема / JTBD</label>'+
+    '<textarea id="feJtbd" rows="2" placeholder="Аналитики тратят 30 мин на базовый запрос сверки выручки"></textarea>'+
+    '<div class="fe-hint" id="feJtbdH"></div></div>'+
+    '<div class="fe-field"><label>Решение</label>'+
+    '<textarea id="feSol" rows="2" placeholder="Шаблоны запросов с автоподстановкой параметров"></textarea>'+
+    '<div class="fe-hint" id="feSolH"></div></div>'+
+    '<button class="fe-validate" onclick="validatePitch()">✦ Проверить формулировку</button></div>'+
+
+    '<div class="panel fe-p"><div class="section-title">Приоритет — RICE + Trade-offs</div>'+
+    slider('feReach','Охват пользователей (%)',30,1,100,1)+
+    slider('feImpact','Влияние на метрику',1,0.25,3,0.25)+
+    slider('feConf','Уверенность в оценке (%)',50,10,100,5)+
+    '<div class="fe-hint" id="feConfH"></div>'+
+    slider('feEffort','Затраты (чел-недели)',4,0.5,20,0.5)+
+    '<div class="fe-divider"></div>'+
+    slider('feTTM','Скорость ↔ Качество',50,0,100,5)+
+    '<div class="fe-tl"><span>Быстрее в прод</span><span>Больше тестов</span></div>'+
+    slider('feComp','Нагрузка на БД',30,0,100,5)+
+    '<div class="fe-tl"><span>Лёгкая</span><span>Тяжёлая</span></div></div>'+
+
+    '<div class="panel fe-p"><div class="section-title">Метрика успеха</div>'+
+    '<div class="fe-field"><label>Целевая метрика</label>'+
+    '<select id="feTgt"><option value="">Выбери…</option><option>WAU</option><option>Конверсия в покупку</option>'+
+    '<option>Время до первой ценности</option><option>MRR</option><option>Retention D7</option><option>NPS</option></select></div>'+
+    '<div class="fe-field"><label>Тип фичи</label>'+
+    '<select id="feType" onchange="updateGuardrails()"><option value="">Выбери…</option>'+
+    '<option>Новая функция</option><option>Улучшение UX</option>'+
+    '<option>Скорость / производительность</option><option>Монетизация</option></select></div>'+
+    '<div id="feGR"></div>'+
+    '<div class="section-title" style="margin-top:20px">Чек-лист готовности</div>'+
+    '<div id="feCL"></div><div class="fe-ready" id="feReady"></div></div>';
+
+  var right=
+    '<div class="panel fe-p"><div class="section-title">RICE Score</div>'+
+    '<div class="fe-score-row"><div class="fe-score-big" id="feScore">—</div>'+
+    '<div class="fe-score-formula" id="feFormula"></div></div>'+
+    '<div class="fe-verdict" id="feVerd"></div></div>'+
+
+    '<div class="panel fe-p"><div class="section-title">Баланс фичи</div>'+
+    '<div class="fe-radar-wrap"><canvas id="cRadar"></canvas></div></div>'+
+
+    '<div class="panel fe-p"><div class="section-title">AI: «Адвокат дьявола»</div>'+
+    '<div class="fe-ai" id="feAI">Двигай ползунки — я буду комментировать.</div></div>'+
+
+    '<div class="panel fe-p"><div class="section-title">Где фича среди уже сделанных?</div>'+
+    '<div class="fe-scatter-wrap"><canvas id="cScatter"></canvas></div>'+
+    '<div class="fe-scatter-leg">'+
+    '<span><span class="fe-dot" style="background:#3F9180"></span>Успех</span>'+
+    '<span><span class="fe-dot" style="background:#9A7811"></span>Частично</span>'+
+    '<span><span class="fe-dot" style="background:#D84D4D"></span>Провал</span>'+
+    '<span><span class="fe-dot fe-pulse" style="background:#835DE1"></span>Новая</span>'+
+    '</div></div>';
+
+  return '<div class="fe-layout"><div class="fe-left">'+left+'</div><div class="fe-right">'+right+'</div></div>';
+}
+
+function renderFeature(el){
+  el.innerHTML=featureHTML();
+  var clh='';
+  READINESS_CHECKS.forEach(function(c){
+    clh+='<label class="fe-ck"><input type="checkbox" id="'+c.id+'" onchange="updateReadiness()"><span>'+c.label+'</span></label>';
+  });
+  document.getElementById('feCL').innerHTML=clh;
+  updateReadiness();
+  el.querySelectorAll('.fe-p input[type=range]').forEach(function(inp){
+    inp.addEventListener('input',function(){
+      inp.closest('.param-group').querySelector('span').textContent=inp.value;
+      recalcFeature();
+    });
+  });
+  recalcFeature();
+}
+
+function recalcFeature(){
+  var gv=function(id){return parseFloat(document.getElementById(id).value);};
+  var reach=gv('feReach'),impact=gv('feImpact'),conf=gv('feConf'),effort=gv('feEffort');
+  var ttm=gv('feTTM'),comp=gv('feComp');
+  var rice=(reach*impact*(conf/100))/effort;
+  var rr=Math.round(rice*10)/10;
+  document.getElementById('feScore').textContent=rr;
+  document.getElementById('feFormula').innerHTML=
+    '<span>'+reach+'</span> × <span>'+impact+'</span> × <span>'+(conf/100).toFixed(2)+'</span> ÷ <span>'+effort+'</span>';
+  var cls=rice>=10?'good':rice>=4?'warn':'bad';
+  var msgs={good:'🟢 Высокий приоритет — стоит брать в работу',warn:'🟡 Средний — нужна валидация гипотезы',bad:'🔴 Низкий — пересмотри параметры или отложи'};
+  var vd=document.getElementById('feVerd');
+  vd.className='fe-verdict '+cls; vd.textContent=msgs[cls];
+
+  /* Radar */
+  if(charts.radar)charts.radar.destroy();
+  charts.radar=new Chart(document.getElementById('cRadar'),{type:'radar',
+    data:{labels:['Охват','Влияние','Уверенность','Доступность','Лёгкость'],
+      datasets:[{data:[reach/20,impact/0.6,conf/20,(20-effort)/4,(100-comp)/20],
+        backgroundColor:'rgba(131,93,225,.15)',borderColor:'#835DE1',borderWidth:2,
+        pointBackgroundColor:'#835DE1',pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{r:{min:0,max:5,ticks:{stepSize:1,font:{size:9},backdropColor:'transparent'},
+        grid:{color:'#E1E1E1'},angleLines:{color:'#E1E1E1'},
+        pointLabels:{font:{size:11,weight:'600'},color:'#191919'}}},
+      plugins:{legend:{display:false}}}});
+
+  /* AI */
+  var ai=[];
+  if(conf>80) ai.push('⚠️ Уверенность выше 80% — есть данные CustDev или A/B? Похожие фичи показывали adoption 12-30%. Без данных лучше снизить до 50-60%.');
+  if(conf<30) ai.push('📉 Низкая уверенность. Проведи 5 интервью — 2 дня работы сэкономят недели разработки.');
+  if(effort>=10&&impact<=1) ai.push('🚨 Дорого и слабое влияние. За '+effort+' недель можно сделать 3-4 мелких улучшения с большим эффектом.');
+  if(effort<=2&&impact>=2) ai.push('🎯 Дёшево и мощно — sweet spot! Проверь, не занижены ли затраты.');
+  if(reach<20) ai.push('📊 Охват <20% — фича для узкой аудитории. Это те, кто приносит выручку?');
+  if(reach>80&&conf<60) ai.push('🤔 Охват '+reach+'%, уверенность '+conf+'%. Рискованно — начни с 10-20% через фича-флаг.');
+  if(comp>70) ai.push('💾 Высокая нагрузка на БД — проконсультируйся с DBA. Может понадобиться кэш или read-replica.');
+  if(ttm<25) ai.push('⏩ Сдвиг к скорости — вырастет тех. долг. Заложи спринт на рефакторинг после запуска.');
+  if(ttm>75) ai.push('🧪 Много тестов — хорошо для инфры, но для UI-эксперимента быстрый прототип иногда ценнее.');
+  if(rice>=10&&effort<=3) ai.push('🏆 Quick win! Высокий скор при низких затратах — бери в ближайший спринт.');
+  var similar=HIST_FEATURES.filter(function(f){return Math.abs(f.effort-effort)<3&&Math.abs(f.impact-impact*30)<25;});
+  if(similar.length>0){
+    var ac=Math.round(similar.reduce(function(s,f){return s+f.confidence;},0)/similar.length);
+    var nm=similar.map(function(f){return '«'+f.name+'»';}).join(', ');
+    ai.push('📋 Похожие фичи: '+nm+'. Средняя уверенность была '+ac+'%'+(ac<conf?' — ты оптимистичнее.':'.'));
+  }
+  if(!ai.length) ai.push('💡 Параметры сбалансированы. Покрути ползунки — появятся рекомендации.');
+  document.getElementById('feAI').innerHTML=ai.map(function(m){return '<div class="fe-ai-msg">'+m+'</div>';}).join('');
+
+  var ch=document.getElementById('feConfH');
+  if(conf>80){ch.innerHTML='⚠️ Высокая уверенность требует подтверждения';ch.className='fe-hint warn';}
+  else if(conf<30){ch.innerHTML='Рекомендуется исследование';ch.className='fe-hint info';}
+  else{ch.innerHTML='';ch.className='fe-hint';}
+
+  /* Scatter */
+  if(charts.scatter)charts.scatter.destroy();
+  var cm={success:'#3F9180',mixed:'#9A7811',failed:'#D84D4D'};
+  charts.scatter=new Chart(document.getElementById('cScatter'),{type:'bubble',
+    data:{datasets:[
+      {label:'Исторические',data:HIST_FEATURES.map(function(f){return {x:f.effort,y:f.impact,r:6};}),
+        backgroundColor:HIST_FEATURES.map(function(f){return cm[f.result]+'99';}),
+        borderColor:HIST_FEATURES.map(function(f){return cm[f.result];}),borderWidth:1.5},
+      {label:'Новая фича',data:[{x:effort,y:impact*30,r:12}],
+        backgroundColor:'rgba(131,93,225,.3)',borderColor:'#835DE1',borderWidth:2.5}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{x:{title:{display:true,text:'Затраты (нед)',font:{size:11,weight:'600'}},grid:{color:'#EEE'},min:0,max:20},
+        y:{title:{display:true,text:'Влияние',font:{size:11,weight:'600'}},grid:{color:'#EEE'},min:0,max:100}},
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:function(ctx){
+          if(ctx.datasetIndex===0){var f=HIST_FEATURES[ctx.dataIndex];return f.name+' ('+f.effort+' нед, impact '+f.impact+')';}
+          return 'Новая ('+effort+' нед, impact '+Math.round(impact*30)+')';}}},
+        annotation:{annotations:{
+          qH:{type:'line',yMin:50,yMax:50,borderColor:'#E1E1E1',borderWidth:1,borderDash:[4,4]},
+          qV:{type:'line',xMin:5,xMax:5,borderColor:'#E1E1E1',borderWidth:1,borderDash:[4,4]},
+          lTL:{type:'label',xValue:1.5,yValue:92,content:'💎 Quick wins',font:{size:10},color:'#3F9180'},
+          lTR:{type:'label',xValue:14,yValue:92,content:'🏗 Большие ставки',font:{size:10},color:'#835DE1'},
+          lBL:{type:'label',xValue:1.5,yValue:8,content:'🤷 Мелочи',font:{size:10},color:'#949494'},
+          lBR:{type:'label',xValue:14,yValue:8,content:'⚠️ Дорого и мало',font:{size:10},color:'#D84D4D'}
+        }}}}});
+}
+
+function validatePitch(){
+  var jtbd=(document.getElementById('feJtbd').value||'').trim();
+  var sol=(document.getElementById('feSol').value||'').trim();
+  var hJ=document.getElementById('feJtbdH'),hS=document.getElementById('feSolH');
+  if(!jtbd){hJ.innerHTML='⚠️ Опиши проблему — без неё не оценить ценность';hJ.className='fe-hint warn';}
+  else if(jtbd.length<20){hJ.innerHTML='⚠️ Коротко. Кто страдает, сколько теряет?';hJ.className='fe-hint warn';}
+  else if(!/тратят|теряют|не могут|сложно|долго|ошибк|жалуются|уходят|падает|сниж/i.test(jtbd)){
+    hJ.innerHTML='💡 Опиши через потерю: времени, денег, пользователей';hJ.className='fe-hint info';
+  } else {hJ.innerHTML='✅ Хорошая формулировка — видна боль';hJ.className='fe-hint good';}
+  if(!sol){hS.innerHTML='';hS.className='fe-hint';}
+  else if(sol.length<10){hS.innerHTML='⚠️ Подробнее — что изменится для пользователя?';hS.className='fe-hint warn';}
+  else {hS.innerHTML='✅ Решение сформулировано';hS.className='fe-hint good';}
+}
+
+function updateGuardrails(){
+  var t=document.getElementById('feType').value,c=document.getElementById('feGR');
+  if(!t||!GUARDRAILS_BY_TYPE[t]){c.innerHTML='';return;}
+  c.innerHTML='<div class="fe-gr-title">Ограничители (guardrails):</div>'+
+    GUARDRAILS_BY_TYPE[t].map(function(g){return '<div class="fe-gr-item">🛡 '+g+'</div>';}).join('');
+}
+
+function updateReadiness(){
+  var total=READINESS_CHECKS.length,done=0;
+  READINESS_CHECKS.forEach(function(c){var e=document.getElementById(c.id);if(e&&e.checked)done++;});
+  var pct=Math.round(done/total*100),cls=pct>=100?'good':pct>=60?'warn':'bad';
+  var el=document.getElementById('feReady');
+  if(el) el.innerHTML='<div class="fe-rbar"><div class="fe-rfill '+cls+'" style="width:'+pct+'%"></div></div>'+
+    '<div class="fe-rtext">Готовность: '+done+'/'+total+' ('+pct+'%)'+(pct>=100?' — можно запускать!':'')+'</div>';
 }
 
 showPage('dashboard',document.querySelector('#sideNav button.active'));
