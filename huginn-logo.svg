@@ -1,8 +1,12 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="65" height="65" viewBox="0 0 65 65" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Frame 1">
-<rect width="65" height="65" fill="white"/>
-<path id="Union" d="M43.739 20.621C49.057 25.7566 50.1799 33.6006 47.0345 39.8786C45.6512 45.3762 48.7465 48.3943 48.772 48.4191C48.7464 48.3944 45.6222 45.4062 40.1768 46.98C34.0122 50.3432 26.1335 49.4951 20.8152 44.3592C15.4683 39.1958 14.3627 31.2948 17.5718 24.9999C18.8847 19.5572 15.8025 16.5808 15.8025 16.5808C15.8025 16.5808 18.8848 19.557 24.2789 18.0545C30.4578 14.6282 38.3923 15.4578 43.739 20.621Z" fill="#835DE1"/>
-<circle id="Ellipse 3" cx="32.2873" cy="32.5" r="7.67334" fill="#191919"/>
-<circle id="Ellipse 4" cx="26.7631" cy="27.1888" r="3.70691" fill="white"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="33" height="33" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 1" clip-path="url(#clip0_0_4)">
+<path id="Union" d="M27.961 4.6303C33.2791 9.76589 34.402 17.6098 31.2566 23.8879C29.8733 29.3854 32.9686 32.4036 32.9941 32.4284C32.9685 32.4037 29.8443 29.4155 24.3989 30.9893C18.2343 34.3524 10.3556 33.5043 5.03732 28.3685C-0.309596 23.2051 -1.41521 15.3041 1.79388 9.00918C3.10675 3.56642 0.0246107 0.590098 0.0246107 0.590098C0.0246107 0.590098 3.10686 3.56631 8.50099 2.06376C14.6799 -1.36253 22.6144 -0.532929 27.961 4.6303Z" fill="#835DE1"/>
+<circle id="Ellipse 3" cx="16.5094" cy="16.5093" r="7.67334" fill="#191919"/>
+<circle id="Ellipse 4" cx="10.9852" cy="11.1981" r="3.70691" fill="white"/>
 </g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="33" height="33" fill="white"/>
+</clipPath>
+</defs>
 </svg>
