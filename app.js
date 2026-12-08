@@ -142,26 +142,10 @@ var DATA = {
       {day:28, key:'GAMMA-558',  name:'Аналитика для клиентов',  type:'feature'}
     ]}
 };
-var METRICS_CATALOG = [
-  {name:'Активных сегодня',desc:'Сколько людей заходили сегодня',cat:'Вовлечённость',val:'12 450',chg:'+3.2%',up:true},
-  {name:'Активных за неделю',desc:'Уникальные пользователи за 7 дней',cat:'Вовлечённость',val:'34 200',chg:'+2.1%',up:true},
-  {name:'Активных за месяц',desc:'Уникальные пользователи за 30 дней',cat:'Вовлечённость',val:'89 200',chg:'+1.8%',up:true},
-  {name:'Время в продукте',desc:'Сколько минут в среднем проводят за сессию',cat:'Вовлечённость',val:'4м 32с',chg:'+5.4%',up:true},
-  {name:'Вернулись на 2-й день',desc:'Доля тех, кто пришёл снова на следующий день',cat:'Возвраты',val:'42%',chg:'-1.2%',up:false},
-  {name:'Вернулись через неделю',desc:'Доля тех, кто вернулся через 7 дней',cat:'Возвраты',val:'28%',chg:'+0.5%',up:true},
-  {name:'Выручка за месяц',desc:'Регулярный доход за последний месяц',cat:'Деньги',val:'$142 500',chg:'+5.1%',up:true},
-  {name:'Средний чек',desc:'Сколько в среднем приносит один пользователь',cat:'Деньги',val:'$22',chg:'+2.3%',up:true},
-  {name:'Ценность клиента',desc:'Сколько клиент принесёт за всё время',cat:'Деньги',val:'$298',chg:'+4.1%',up:true},
-  {name:'Стоимость привлечения',desc:'Сколько стоит привлечь одного нового клиента',cat:'Экономика',val:'$12',chg:'-3.0%',up:true},
-  {name:'Окупаемость привлечения',desc:'Во сколько раз клиент ценнее, чем стоит привлечь',cat:'Экономика',val:'24.8x',chg:'+7.2%',up:true},
-  {name:'Уход пользователей',desc:'Доля ушедших за месяц',cat:'Возвраты',val:'5%',chg:'+0.3%',up:false},
-  {name:'Конверсия в покупку',desc:'Из всех посетителей — сколько купили',cat:'Воронка',val:'8%',chg:'+1.1%',up:true},
-  {name:'Активация',desc:'Из зарегистрированных — сколько начали пользоваться',cat:'Воронка',val:'62.8%',chg:'+2.4%',up:true}
-];
 var charts = {};
 var currentTeam = 'alpha';
-var titles = {onboarding:'Huginn — AI-аналитика для продуктовых команд',dashboard:'Обзор',explorer:'Каталог метрик',modeling:'Экономика продукта',
-  funnel:'Симулятор воронки',compare:'Сравнение команд',chat:'AI-помощник',feature:'Оценка фичи',glossary:'Словарь терминов'};
+var titles = {dashboard:'Обзор',modeling:'Экономика продукта',
+  funnel:'Симулятор воронки',compare:'Сравнение команд',feature:'Оценка фичи',backlog:'Бэклог фичей'};
 
 document.getElementById('sideNav').addEventListener('click', function(e){
   var btn=e.target.closest('button'); if(!btn)return; showPage(btn.dataset.page,btn);
@@ -180,7 +164,7 @@ function showPage(page,btn){
   document.getElementById('pageTitle').textContent=titles[page]||page;
   Object.values(charts).forEach(function(c){c.destroy();}); charts={};
   var el=document.getElementById('content');
-  var r={onboarding:renderOnboarding,dashboard:renderDashboard,explorer:renderExplorer,modeling:renderModeling,funnel:renderFunnel,compare:renderCompare,chat:renderChat,feature:renderFeature,glossary:renderGlossary};
+  var r={dashboard:renderDashboard,modeling:renderModeling,funnel:renderFunnel,compare:renderCompare,feature:renderFeature,backlog:renderBacklog};
   (r[page]||r.dashboard)(el);
 }
 
@@ -270,9 +254,9 @@ function renderDashboard(el){
   /* Alerts */
   var alerts=[];
   var retD7=t.retention[2];
-  if(retD7<30) alerts.push({type:'warn',text:'Retention D7 снизился до '+retD7+'% — ниже нормы (30%). Возможно, новые пользователи не находят ценность.',link:'funnel'});
-  if(parseFloat(dc)<0) alerts.push({type:'bad',text:'Активные пользователи падают: '+dc+'% за неделю. Проверь, не было ли сбоев после последнего релиза.',link:'compare'});
-  if(t.churn>=6) alerts.push({type:'warn',text:'Уход пользователей '+t.churn+'% — выше здорового уровня (5%). Это стоит '+Math.round(t.mau*t.churn/100*t.arpu)+'$/мес потерянной выручки.',link:'modeling'});
+  if(retD7<30) alerts.push({type:'warn',text:'Retention D7 снизился до '+retD7+'% — ниже нормы (30%). Возможно, новые пользователи не находят ценность.',link:'feature'});
+  if(parseFloat(dc)<0) alerts.push({type:'bad',text:'Активные пользователи падают: '+dc+'% за неделю. Проверь, не было ли сбоев после последнего релиза.',link:'feature'});
+  if(t.churn>=6) alerts.push({type:'warn',text:'Уход пользователей '+t.churn+'% — выше здорового уровня (5%). Это стоит '+Math.round(t.mau*t.churn/100*t.arpu)+'$/мес потерянной выручки.',link:'feature'});
   var lastRel=t.releases[t.releases.length-1]; var relDay=lastRel?lastRel.day:0;
   if(relDay>=25){
     var dauBefore=t.dau[relDay-3]||t.dau[20],dauAfter=t.dau[relDay+1]||t.dau[27],relDelta=((dauAfter-dauBefore)/dauBefore*100).toFixed(1);
@@ -285,9 +269,26 @@ function renderDashboard(el){
     alertsHTML+='<div class="alert-card '+a.type+'" onclick="showPage(\''+a.link+'\',null)"><div class="alert-icon">'+(a.type==='bad'?'🚨':a.type==='warn'?'⚠️':'✅')+'</div><div class="alert-text">'+a.text+'</div><div class="alert-arrow">→</div></div>';
   });
   alertsHTML+='</div>';
-  el.innerHTML=alertsHTML+'<div class="kpi-row">'+
-    kpiCard(tipWrap('DAU','Активных сегодня'),dl.toLocaleString('ru'),dc,false,dauSpark,'explorer')+
-    kpiCard(tipWrap('MAU','Активных за месяц'),t.mau.toLocaleString('ru'),'+1.8',false,null,'explorer')+
+  /* OKR targets block */
+  var okrDAU=Math.round(dl*1.15),okrRet=Math.round(t.retention[2]*1.2),okrMRR=Math.round(t.revenue*1.25);
+  var okrDauPct=Math.min(Math.round(dl/okrDAU*100),100);
+  var okrRetPct=Math.min(Math.round(t.retention[2]/okrRet*100),100);
+  var okrMrrPct=Math.min(Math.round(t.revenue/okrMRR*100),100);
+  function okrBar(label,cur,target,pct,fmt){
+    var cls2=pct>=90?'good':pct>=60?'warn':'bad';
+    return '<div class="okr-item"><div class="okr-head"><span class="okr-label">'+label+'</span><span class="okr-vals">'+fmt(cur)+' / '+fmt(target)+'</span></div><div class="fe-rbar"><div class="fe-rfill '+cls2+'" style="width:'+pct+'%"></div></div></div>';
+  }
+  var fmtN=function(v){return v.toLocaleString();};
+  var fmtD=function(v){return '$'+v.toLocaleString();};
+  var fmtP=function(v){return v+'%';};
+  var okrHTML='<div class="okr-block"><div class="okr-title">Цели Q1 2026</div>'+
+    okrBar('DAU',dl,okrDAU,okrDauPct,fmtN)+
+    okrBar('Retention D7',t.retention[2],okrRet,okrRetPct,fmtP)+
+    okrBar('MRR',t.revenue,okrMRR,okrMrrPct,fmtD)+
+    '</div>';
+  el.innerHTML=alertsHTML+okrHTML+'<div class="kpi-row">'+
+    kpiCard(tipWrap('DAU','Активных сегодня'),dl.toLocaleString('ru'),dc,false,dauSpark,'modeling')+
+    kpiCard(tipWrap('MAU','Активных за месяц'),t.mau.toLocaleString('ru'),'+1.8',false,null,'modeling')+
     kpiCard(tipWrap('MRR','Выручка'),'$'+t.revenue.toLocaleString('en'),'+5.1',false,revSpark,'modeling')+
     kpiCard(tipWrap('ARPU','Средний чек'),'$'+t.arpu,'+2.3',false,null,'modeling')+
     kpiCard(tipWrap('Churn','Уходят'),t.churn+'%','+0.3',true,churnSpark,'funnel')+
@@ -314,25 +315,8 @@ function renderDashboard(el){
   charts.newu=new Chart(document.getElementById('cNew'),{type:'bar',data:{labels:dayLabels,datasets:[{label:'Новых',data:randArr(420,80,dauFull.length),scanline:true,scanlineColor:'rgba(131,93,225,.15)',scanlineMarker:'#A57BEC',backgroundColor:'transparent',borderWidth:0}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
 }
 
-function renderExplorer(el){
-  var cats=[];METRICS_CATALOG.forEach(function(m){if(cats.indexOf(m.cat)===-1)cats.push(m.cat);});
-  var btns=cats.map(function(c){return '<button class="mi-tag" style="cursor:pointer;padding:4px 10px;font-size:12px" onclick="filterMetrics(\''+c+'\')">'+c+'</button>';}).join('');
-  el.innerHTML='<div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap"><input type="text" placeholder="Поиск метрики..." id="metricSearch" style="padding:6px 12px;border:1px solid #E1E1E1;border-radius:8px;font-size:13px;width:260px">'+btns+'<button class="mi-tag" style="cursor:pointer;padding:4px 10px;font-size:12px;background:#191919;color:#fff" onclick="filterMetrics(\'\')">Все</button></div><div class="metric-list" id="metricList"></div>';
-  renderMetricList('');
-  document.getElementById('metricSearch').addEventListener('input',function(e){renderMetricList(e.target.value);});
-}
 
-function filterMetrics(cat){renderMetricList('',cat);}
 
-function renderMetricList(q,cat){
-  var list=document.getElementById('metricList');if(!list)return;cat=cat||'';var h='';
-  METRICS_CATALOG.forEach(function(m){
-    if((!q||m.name.toLowerCase().indexOf(q.toLowerCase())!==-1||m.desc.toLowerCase().indexOf(q.toLowerCase())!==-1)&&(!cat||m.cat===cat)){
-      h+='<div class="metric-item"><div><span class="mi-tag">'+m.cat+'</span></div><div class="mi-name">'+m.name+'</div><div class="mi-desc">'+m.desc+'</div><div class="mi-val">'+m.val+' <span class="mi-change '+(m.up?'up':'down')+'">'+m.chg+'</span></div></div>';
-    }
-  });
-  list.innerHTML=h;
-}
 
 
 function renderModeling(el){
@@ -419,67 +403,10 @@ function recalcCompare(){
 }
 
 
-var CHAT_RESP={
-  'dau':{t:'За последний месяц в среднем заходили ~12 450 человек в день. Рост +3.2% за неделю. Больше всего людей в среду-четверг.',ch:'line'},
-  'активн':{t:'За последний месяц в среднем заходили ~12 450 человек в день. Рост +3.2% за неделю. Больше всего людей в среду-четверг.',ch:'line'},
-  'сколько':{t:'За последний месяц в среднем заходили ~12 450 человек в день. Рост +3.2% за неделю. Больше всего людей в среду-четверг.',ch:'line'},
-  'сравни':{t:'Alpha — 12 450 активных (+3.2%), Beta — 8 100 (+5.8%). Beta пока меньше, но растёт быстрее.',ch:'cmp'},
-  'юнит':{t:'Один клиент за всё время приносит $299. Привлечение стоит $12. То есть каждый клиент окупается в 25 раз — это отлично! Деньги возвращаются за 0.8 месяца.',ch:null},
-  'эконом':{t:'Один клиент за всё время приносит $299. Привлечение стоит $12. То есть каждый клиент окупается в 25 раз — это отлично! Деньги возвращаются за 0.8 месяца.',ch:null},
-  'акци':{t:'Если запустить акцию −20% на 14 дней: ожидаем +18-25% к продажам и +340 новых клиентов. Выручка сначала просядет на $4.2K, но потом отобьётся и даст +$12.8K за квартал.',ch:'promo'},
-  'retention':{t:'На следующий день возвращаются 42% — это хорошо. Через неделю — 28%, чуть ниже нормы (30%). Через месяц — 18%. Стоит попробовать улучшить первый опыт новых пользователей.',ch:'ret'},
-  'возвращ':{t:'На следующий день возвращаются 42% — это хорошо. Через неделю — 28%, чуть ниже нормы (30%). Через месяц — 18%. Стоит попробовать улучшить первый опыт новых пользователей.',ch:'ret'},
-  'возврат':{t:'На следующий день возвращаются 42% — это хорошо. Через неделю — 28%, чуть ниже нормы (30%). Через месяц — 18%. Стоит попробовать улучшить первый опыт новых пользователей.',ch:'ret'}
-};
-
-function renderChat(el){
-  el.innerHTML='<div class="chat-container"><div class="chat-messages" id="chatMsgs"><div class="chat-msg bot"><div class="sender">AI-помощник</div><div class="bubble">Привет! Спроси меня о чём угодно: сколько пользователей, как дела с выручкой, стоит ли запускать акцию — разберёмся вместе.</div><div class="chat-suggestions"><button onclick="sendChat(\'Сколько активных?\')">Активные</button><button onclick="sendChat(\'Сравни команды\')">Сравнение</button><button onclick="sendChat(\'Юнит-экономика\')">Экономика</button><button onclick="sendChat(\'Акция -20%\')">Акция</button><button onclick="sendChat(\'Кто возвращается?\')">Возвраты</button></div></div></div><div class="chat-input-row"><input type="text" id="chatInput" placeholder="Спроси что угодно про продукт…"><button onclick="sendChat()">Отправить</button></div></div>';
-  document.getElementById('chatInput').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat();});
-}
-
-function sendChat(text){
-  var inp=document.getElementById('chatInput'),msg=text||(inp&&inp.value.trim());
-  if(!msg)return; if(inp)inp.value='';
-  var ms=document.getElementById('chatMsgs');
-  ms.innerHTML+='<div class="chat-msg user"><div class="sender">Вы</div><div class="bubble">'+msg+'</div></div>';
-  var key=null,ks=Object.keys(CHAT_RESP);
-  for(var i=0;i<ks.length;i++){if(msg.toLowerCase().indexOf(ks[i])!==-1){key=ks[i];break;}}
-  var r=key?CHAT_RESP[key]:{t:'В полной версии загляну в базу данных. Пока попробуй спросить: сколько активных, возвраты, экономику или акцию.',ch:null};
-  var tid='t_'+Date.now();
-  ms.innerHTML+='<div class="chat-msg bot" id="'+tid+'"><div class="sender">AI-помощник</div><div class="bubble" style="color:#949494">● ● ● Анализирую...</div></div>';
-  ms.scrollTop=ms.scrollHeight;
-  setTimeout(function(){
-    var te=document.getElementById(tid);if(!te)return;
-    var ch='';
-    if(r.ch){
-      var cid='cc_'+Date.now();
-      ch='<div class="chart-in-chat"><canvas id="'+cid+'"></canvas></div>';
-      setTimeout(function(){chatChart(cid,r.ch);},60);
-    }
-    te.innerHTML='<div class="sender">AI-помощник</div><div class="bubble">'+r.t+ch+'</div><div class="chat-suggestions"><button onclick="sendChat(\'Сколько активных?\')">Активные</button><button onclick="sendChat(\'Сравни команды\')">Сравнение</button><button onclick="sendChat(\'Акция -20%\')">Акция</button><button onclick="sendChat(\'Кто возвращается?\')">Возвраты</button></div>';
-    ms.scrollTop=ms.scrollHeight;
-  },1200);
-}
 
 
-function chatChart(id,type){
-  var c=document.getElementById(id);if(!c)return;
-  var t=DATA[currentTeam];
-  var o={responsive:true,maintainAspectRatio:false,
-    scales:{x:{grid:{display:false},ticks:{font:{size:9},maxTicksLimit:8}},y:{grid:{color:'#EEEEEE'},ticks:{font:{size:9}}}},
-    plugins:{legend:{labels:{font:{size:10}}}}};
-  if(type==='line'){
-    new Chart(c,{type:'line',data:{labels:DAYS_30,datasets:[{label:'Активных',data:t.dau,borderColor:'#835DE1',backgroundColor:'#835DE115',fill:true,tension:.3,pointRadius:1}]},options:o});
-  } else if(type==='cmp'){
-    new Chart(c,{type:'line',data:{labels:DAYS_30,datasets:[{label:'Alpha',data:DATA.alpha.dau,borderColor:'#835DE1',tension:.3,pointRadius:1},{label:'Beta',data:DATA.beta.dau,borderColor:'#A57BEC',tension:.3,pointRadius:1}]},options:o});
-  } else if(type==='ret'){
-    new Chart(c,{type:'bar',data:{labels:['Старт','День 1','День 7','День 14','День 21','День 28','День 35'],datasets:[{data:t.retention,scanline:true,scanlineColor:t.retention.map(function(v){return v>30?'rgba(131,93,225,.18)':v>20?'rgba(165,123,236,.15)':'rgba(216,77,77,.18)';}),scanlineMarker:t.retention.map(function(v){return v>30?'#835DE1':v>20?'#A57BEC':'#D84D4D';}),backgroundColor:'transparent',borderWidth:0}]},options:Object.assign({},o,{plugins:{legend:{display:false}}})});
-  } else if(type==='promo'){
-    var b=Array.from({length:14},function(){return t.revenue/30;});
-    var p=b.map(function(v,i){return v*(i<3?0.85:1.15);});
-    new Chart(c,{type:'line',data:{labels:Array.from({length:14},function(_,i){return 'День '+(i+1);}),datasets:[{label:'Без акции',data:b,borderColor:'#949494',borderDash:[4,4],pointRadius:0},{label:'С акцией',data:p,borderColor:'#3F9180',pointRadius:1,tension:.3}]},options:o});
-  }
-}
+
+
 
 /* ── Feature Evaluation: History Data ──────────── */
 var HIST_FEATURES = [
@@ -581,6 +508,7 @@ function featureHTML(){
     '<div class="fe-playbook" id="fePlaybook"></div></div>'+
 
     '<div class="panel fe-p"><button class="fe-export" onclick="copyFeatureSummary()">📋 Скопировать саммари</button>'+
+    '<button class="fe-export" onclick="saveToBacklog()" style="margin-top:8px;background:var(--success);color:#fff">▤ Сохранить в бэклог</button>'+
     '<div class="fe-export-hint" id="feCopied"></div></div>';
 
   return '<div class="fe-layout"><div class="fe-left">'+left+'</div><div class="fe-right">'+right+'</div></div>';
@@ -600,6 +528,7 @@ function renderFeature(el){
       recalcFeature();
     });
   });
+  loadFEState();
   recalcFeature();
 }
 
@@ -686,6 +615,7 @@ function recalcFeature(){
         }}}}});
   recalcCOD();
   recalcPlaybook();
+  saveFEState();
 }
 
 function validatePitch(){
@@ -877,71 +807,132 @@ function copyFeatureSummary(){
   }
 }
 
-function renderOnboarding(el){
-  var logoSvg='<svg width="48" height="48" viewBox="0 0 33 33" fill="none"><defs><clipPath id="ob-cl"><rect width="33" height="33" fill="white"/></clipPath><mask id="ob-ms" fill="white"><path d="M27.961 4.63C33.28 9.77 34.4 17.61 31.26 23.89C29.87 29.39 32.97 32.4 32.99 32.43C32.97 32.4 29.84 29.42 24.4 30.99C18.23 34.35 10.36 33.5 5.04 28.37C-0.31 23.21-1.42 15.3 1.79 9.01C3.11 3.57 0.02 0.59 0.02 0.59C0.02 0.59 3.11 3.57 8.5 2.06C14.68-1.36 22.61-0.53 27.96 4.63Z"/></mask></defs><g clip-path="url(#ob-cl)"><path d="M27.961 4.63C33.28 9.77 34.4 17.61 31.26 23.89C29.87 29.39 32.97 32.4 32.99 32.43C32.97 32.4 29.84 29.42 24.4 30.99C18.23 34.35 10.36 33.5 5.04 28.37C-0.31 23.21-1.42 15.3 1.79 9.01C3.11 3.57 0.02 0.59 0.02 0.59C0.02 0.59 3.11 3.57 8.5 2.06C14.68-1.36 22.61-0.53 27.96 4.63Z" stroke-width="14" stroke="black" mask="url(#ob-ms)" fill="none"/><circle cx="16.5" cy="16.5" r="7.67" fill="#191919"/><ellipse cx="3.7" cy="2.3" rx="3.7" ry="2.3" transform="matrix(-0.927 0.375 0.375 0.927 17.34 8.84)" fill="white"/></g></svg>';
-  var h='<div class="ob-hero">'+
-    '<div class="ob-hero-logo">'+logoSvg+'</div>'+
-    '<h2 class="ob-hero-title">Huginn</h2>'+
-    '<p class="ob-hero-sub">AI-платформа продуктовой аналитики для команд Точки</p>'+
-    '<p class="ob-hero-desc">Единое окно для метрик, экономики, воронок и оценки фич — с подсказками на понятном языке и AI-помощником.</p>'+
-    '<button class="ob-cta" onclick="showPage(\'dashboard\',null)">Перейти к дашборду →</button>'+
-  '</div>';
-  h+='<div class="ob-section-title">Что умеет Huginn</div><div class="ob-grid">';
-  var caps=[
-    ['◉','Обзор','dashboard','KPI-карточки с мини-графиками, алерты о проблемах, DAU/MAU/MRR/Churn — всё на одном экране.'],
-    ['⬡','Каталог метрик','explorer','48 продуктовых метрик с динамикой и тегами. Быстрый поиск по категориям.'],
-    ['△','Экономика','modeling','Покрутите ARPU, CAC, Churn — мгновенно увидите LTV, Payback, точку безубыточности.'],
-    ['▽','Воронка','funnel','Визуальный симулятор конверсий. Меняете конверсию — видите сколько клиентов дойдёт до оплаты.'],
-    ['◫','Сравнение','compare','Сравните команды по всем KPI и графикам бок о бок.'],
-    ['◎','AI-помощник','chat','Задайте вопрос на русском — получите ответ с графиком и рекомендациями.'],
-    ['◆','Оценка фичи','feature','RICE-калькулятор, Radar Chart, AI-критик, guardrails и чек-лист готовности.'],
-    ['📖','Словарь','glossary','23 термина простым языком. Тултипы ℹ️ рядом с каждым термином.']
-  ];
-  caps.forEach(function(c){
-    h+='<div class="ob-card" onclick="showPage(\''+c[2]+'\',null)"><div class="ob-card-icon">'+c[0]+'</div><div class="ob-card-title">'+c[1]+'</div><div class="ob-card-desc">'+c[3]+'</div></div>';
+
+
+
+
+/* ── Feature Evaluation: localStorage persistence ──── */
+var FE_STORAGE_KEY='huginn_fe_state';
+function saveFEState(){
+  try{
+    var ids=['feJtbd','feSol','feReach','feImpact','feConf','feEffort','feTTM','feComp','feTgt','feType'];
+    var state={};
+    ids.forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) state[id]=el.value;
+    });
+    /* save checklist */
+    var checks={};
+    document.querySelectorAll('.fe-ck input[type=checkbox]').forEach(function(cb){
+      checks[cb.id]=cb.checked;
+    });
+    state.checks=checks;
+    localStorage.setItem(FE_STORAGE_KEY,JSON.stringify(state));
+  }catch(e){}
+}
+function loadFEState(){
+  try{
+    var raw=localStorage.getItem(FE_STORAGE_KEY);
+    if(!raw) return;
+    var state=JSON.parse(raw);
+    Object.keys(state).forEach(function(id){
+      if(id==='checks') return;
+      var el=document.getElementById(id);
+      if(el){
+        el.value=state[id];
+        /* update slider label */
+        var pg=el.closest('.param-group');
+        if(pg){var sp=pg.querySelector('span');if(sp)sp.textContent=state[id];}
+      }
+    });
+    if(state.checks){
+      Object.keys(state.checks).forEach(function(id){
+        var cb=document.getElementById(id);
+        if(cb) cb.checked=state.checks[id];
+      });
+    }
+  }catch(e){}
+}
+
+/* ── Backlog: saved feature evaluations ──────────── */
+var BACKLOG_KEY='huginn_backlog';
+function getBacklog(){
+  try{var raw=localStorage.getItem(BACKLOG_KEY);return raw?JSON.parse(raw):[];}catch(e){return [];}
+}
+function saveToBacklog(){
+  var jtbd=(document.getElementById('feJtbd')||{}).value||'';
+  var sol=(document.getElementById('feSol')||{}).value||'';
+  if(!jtbd.trim()&&!sol.trim()){alert('Заполните хотя бы проблему или решение');return;}
+  var gv=function(id){return parseFloat(document.getElementById(id).value);};
+  var reach=gv('feReach'),impact=gv('feImpact'),conf=gv('feConf'),effort=gv('feEffort');
+  var score=(reach*impact*conf)/(effort*100);
+  var item={
+    id:Date.now(),
+    jtbd:jtbd.trim(),
+    sol:sol.trim(),
+    reach:reach,impact:impact,conf:conf,effort:effort,
+    score:Math.round(score*10)/10,
+    type:(document.getElementById('feType')||{}).value||'',
+    target:(document.getElementById('feTgt')||{}).value||'',
+    date:new Date().toLocaleDateString('ru'),
+    team:currentTeam
+  };
+  var bl=getBacklog();
+  bl.unshift(item);
+  try{localStorage.setItem(BACKLOG_KEY,JSON.stringify(bl));}catch(e){}
+  var h=document.getElementById('feCopied');
+  if(h){h.textContent='✅ Сохранено в бэклог!';h.className='fe-export-hint good';
+    setTimeout(function(){h.textContent='';h.className='fe-export-hint';},3000);}
+}
+
+function renderBacklog(el){
+  var bl=getBacklog();
+  var h='<div class="bl-toolbar"><button class="primary" onclick="showPage(\'feature\',null)" style="padding:10px 20px;border:none;border-radius:var(--radius-btn);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);background:var(--brand);color:#fff">+ Оценить новую фичу</button>';
+  if(bl.length) h+='<button onclick="clearBacklog()" style="padding:10px 20px;border:1px solid var(--border);border-radius:var(--radius-btn);font-size:13px;cursor:pointer;font-family:var(--font);background:var(--surface-primary);color:var(--ink)">Очистить всё</button>';
+  h+='</div>';
+
+  if(!bl.length){
+    h+='<div class="bl-empty"><div class="bl-empty-icon">▤</div><div class="bl-empty-title">Бэклог пуст</div><div class="bl-empty-desc">Перейдите в «Оценка фичи», заполните параметры и нажмите «Сохранить в бэклог».<br>Здесь появится приоритизированный список всех оценённых фичей.</div></div>';
+    el.innerHTML=h;
+    return;
+  }
+
+  /* sort by score desc */
+  var sorted=bl.slice().sort(function(a,b){return b.score-a.score;});
+
+  h+='<div class="bl-summary">Всего фичей: <strong>'+bl.length+'</strong> · Лучший RICE: <strong>'+sorted[0].score+'</strong> · Последняя оценка: <strong>'+bl[0].date+'</strong></div>';
+
+  h+='<div class="bl-list">';
+  sorted.forEach(function(item,idx){
+    var cls=item.score>=5?'good':item.score>=2?'warn':'bad';
+    var verdict=item.score>=5?'Quick win':item.score>=2?'Стоит обсудить':'Низкий приоритет';
+    h+='<div class="bl-card">';
+    h+='<div class="bl-rank">#'+(idx+1)+'</div>';
+    h+='<div class="bl-body">';
+    h+='<div class="bl-card-head"><span class="bl-score '+cls+'">'+item.score+'</span><span class="bl-verdict '+cls+'">'+verdict+'</span>';
+    if(item.type) h+='<span class="mi-tag">'+item.type+'</span>';
+    if(item.target) h+='<span class="mi-tag" style="background:var(--success-bg);color:#065f46">'+item.target+'</span>';
+    h+='</div>';
+    h+='<div class="bl-jtbd">'+item.jtbd+'</div>';
+    if(item.sol) h+='<div class="bl-sol">'+item.sol+'</div>';
+    h+='<div class="bl-params">Охват '+item.reach+'% · Влияние '+item.impact+' · Уверенность '+item.conf+'% · Затраты '+item.effort+' нед</div>';
+    h+='<div class="bl-meta">'+item.date+'<button class="bl-del" onclick="removeBacklogItem('+item.id+')">Удалить</button></div>';
+    h+='</div></div>';
   });
   h+='</div>';
-  el.innerHTML=h+renderOnboardingBottom();
-}
-
-function renderOnboardingBottom(){
-  return '<div class="ob-section-title">Для кого</div><div class="ob-audience">'+
-    '<div class="ob-audience-item"><span class="ob-audience-emoji">🎯</span><div><strong>Product Manager</strong><br>Решения на данных, а не интуиции. Видите проблемы до того, как они станут критичными.</div></div>'+
-    '<div class="ob-audience-item"><span class="ob-audience-emoji">📊</span><div><strong>Аналитик</strong><br>Единый дашборд вместо десятка SQL-запросов. Все метрики с визуализацией.</div></div>'+
-    '<div class="ob-audience-item"><span class="ob-audience-emoji">🚀</span><div><strong>Руководитель</strong><br>Быстрый срез по командам. Сравнение, тренды, алерты — без погружения в детали.</div></div>'+
-  '</div>'+
-  '<div class="ob-section-title">Почему Huginn</div><div class="ob-why">'+
-    '<div class="ob-why-item"><div class="ob-why-num">1</div><div><strong>Понятный язык</strong> — все термины объяснены по-русски</div></div>'+
-    '<div class="ob-why-item"><div class="ob-why-num">2</div><div><strong>AI внутри</strong> — вопросы и ответы с графиками</div></div>'+
-    '<div class="ob-why-item"><div class="ob-why-num">3</div><div><strong>Мгновенные алерты</strong> — аномалии находятся автоматически</div></div>'+
-    '<div class="ob-why-item"><div class="ob-why-num">4</div><div><strong>Единое окно</strong> — метрики, экономика, воронки, A/B, фичи</div></div>'+
-    '<div class="ob-why-item"><div class="ob-why-num">5</div><div><strong>Дизайн Точки</strong> — токены и компоненты дизайн-системы</div></div>'+
-  '</div>'+
-  '<div class="ob-footer"><button class="ob-cta" onclick="showPage(\'dashboard\',null)">Начать работу →</button>'+
-  '<p class="ob-footer-note">Huginn — ворон Одина, олицетворение мысли. Видит всё, знает всё, подсказывает вовремя.</p></div>';
-}
-
-function renderGlossary(el){
-  var h='<div class="glossary-intro">Здесь собраны все термины, которые встречаются в дашборде. Наведи на иконку '+
-    '<span class="tip-trigger" data-term="DAU">ℹ️</span> рядом с любым термином на других страницах — появится подсказка.</div>'+
-    '<div class="glossary-search"><input type="text" id="glossaryQ" placeholder="Поиск термина…"></div>'+
-    '<div class="glossary-grid" id="glossaryList"></div>';
-  el.innerHTML=h;
-  renderGlossaryList('');
-  document.getElementById('glossaryQ').addEventListener('input',function(e){renderGlossaryList(e.target.value);});
-}
-
-function renderGlossaryList(q){
-  var el=document.getElementById('glossaryList'); if(!el) return;
-  var h='';
-  Object.keys(GLOSSARY).forEach(function(term){
-    var g=GLOSSARY[term];
-    if(q && term.toLowerCase().indexOf(q.toLowerCase())===-1 && g.short.toLowerCase().indexOf(q.toLowerCase())===-1 && g.full.toLowerCase().indexOf(q.toLowerCase())===-1) return;
-    h+='<div class="glossary-card"><div class="glossary-term">'+term+'</div><div class="glossary-short">'+g.short+'</div><div class="glossary-full">'+g.full+'</div></div>';
-  });
-  if(!h) h='<div style="color:var(--ink-tertiary);font-size:13px;padding:20px">Ничего не найдено</div>';
   el.innerHTML=h;
 }
 
-showPage('onboarding',document.querySelector('#sideNav button.active'));
+function removeBacklogItem(id){
+  var bl=getBacklog().filter(function(x){return x.id!==id;});
+  try{localStorage.setItem(BACKLOG_KEY,JSON.stringify(bl));}catch(e){}
+  showPage('backlog',null);
+}
+function clearBacklog(){
+  if(!confirm('Удалить все фичи из бэклога?')) return;
+  localStorage.removeItem(BACKLOG_KEY);
+  showPage('backlog',null);
+}
+
+showPage('dashboard',document.querySelector('#sideNav button.active'));
 
