@@ -1,5 +1,61 @@
 /* Product Analytics Dashboard — Prototype */
 
+/* ── Scanline Bar Plugin (Figma DataGate style) ───── */
+var scanlineBarPlugin = {
+  id: 'scanlineBar',
+  beforeDatasetDraw: function(chart, args) {
+    var meta = args.meta;
+    var ds = chart.data.datasets[args.index];
+    if (!ds.scanline) return;
+    args.cancelable = true;
+    var ctx = chart.ctx;
+    var yAxis = chart.scales.y;
+    var stripeH = ds.scanlineStripe || 3.5;
+    var gap = ds.scanlineGap || 0.5;
+    var step = stripeH + gap;
+    var markerW = ds.scanlineMarkerWidth || 4;
+
+    meta.data.forEach(function(bar, i) {
+      var x = bar.x;
+      var w = bar.width || 28;
+      var yTop = bar.y;
+      var yBottom = yAxis.getPixelForValue(0);
+      var barH = yBottom - yTop;
+      if (barH <= 0) return;
+
+      var baseColor = ds.scanlineColor || '#C8C8C8';
+      if (Array.isArray(ds.scanlineColor)) baseColor = ds.scanlineColor[i] || '#C8C8C8';
+
+      var markerColor = ds.scanlineMarker || '#191919';
+      if (Array.isArray(ds.scanlineMarker)) markerColor = ds.scanlineMarker[i] || '#191919';
+
+      /* stripes */
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x - w / 2, yTop, w, barH);
+      ctx.clip();
+
+      var y = yTop;
+      while (y < yBottom) {
+        var sh = Math.min(stripeH, yBottom - y);
+        ctx.fillStyle = baseColor;
+        ctx.fillRect(x - w / 2, y, w, sh);
+        y += step;
+      }
+      ctx.restore();
+
+      /* centre marker line */
+      ctx.save();
+      ctx.fillStyle = markerColor;
+      var mx = x - markerW / 2;
+      ctx.fillRect(mx, yTop, markerW, barH);
+      ctx.restore();
+    });
+    return false; /* skip default draw */
+  }
+};
+Chart.register(scanlineBarPlugin);
+
 /* ── Glossary / Tooltips ──────────────────────────── */
 var GLOSSARY = {
   'DAU':{short:'Активных за день',full:'Daily Active Users — сколько уникальных людей зашли в продукт за один день. Это главный пульс продукта: растёт — значит людям нужен, падает — что-то пошло не так.'},
@@ -141,7 +197,7 @@ function releaseAnnotations(releases){
 
 function chartOpts(releases){
   var opts={responsive:true,maintainAspectRatio:false,
-    scales:{x:{grid:{display:false},ticks:{font:{size:10},maxTicksLimit:10}},y:{grid:{color:'#EEEEEE'},ticks:{font:{size:10}}}},
+    scales:{x:{grid:{display:false},ticks:{font:{size:10},maxTicksLimit:10}},y:{grid:{display:false},ticks:{font:{size:10},color:'#949494'}}},
     plugins:{legend:{labels:{font:{size:11}}}}};
   if(releases&&releases.length){
     opts.plugins.annotation={annotations:releaseAnnotations(releases)};
@@ -250,10 +306,10 @@ function renderDashboard(el){
     });
     rl.innerHTML=lh;
   }
-  charts.ret=new Chart(document.getElementById('cRet'),{type:'bar',data:{labels:['Старт','День 1','День 7','День 14','День 21','День 28','День 35'],datasets:[{label:'Вернулись (%)',data:t.retention,backgroundColor:t.retention.map(function(v){return v>30?'#835DE1':v>20?'#A57BEC':'#D84D4D';}),borderRadius:4}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
+  charts.ret=new Chart(document.getElementById('cRet'),{type:'bar',data:{labels:['Старт','День 1','День 7','День 14','День 21','День 28','День 35'],datasets:[{label:'Вернулись (%)',data:t.retention,scanline:true,scanlineColor:t.retention.map(function(v){return v>30?'rgba(131,93,225,.18)':v>20?'rgba(165,123,236,.15)':'rgba(216,77,77,.18)';}),scanlineMarker:t.retention.map(function(v){return v>30?'#835DE1':v>20?'#A57BEC':'#D84D4D';}),backgroundColor:'transparent',borderWidth:0}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
   renderFunnelVis('funnelVis',t.funnel);
   charts.rev=new Chart(document.getElementById('cRev'),{type:'line',data:{labels:dayLabels,datasets:[{label:'Выручка/день',data:randArr(t.revenue/30,t.revenue/30*0.1,dauFull.length),borderColor:'#3F9180',backgroundColor:'rgba(63,145,128,.08)',fill:true,tension:.3,pointRadius:1}]},options:chartOptsTarget(t.releases,t.revenue/30*1.1,'Цель')});
-  charts.newu=new Chart(document.getElementById('cNew'),{type:'bar',data:{labels:dayLabels,datasets:[{label:'Новых',data:randArr(420,80,dauFull.length),backgroundColor:'#A57BEC',borderRadius:3}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
+  charts.newu=new Chart(document.getElementById('cNew'),{type:'bar',data:{labels:dayLabels,datasets:[{label:'Новых',data:randArr(420,80,dauFull.length),scanline:true,scanlineColor:'rgba(131,93,225,.15)',scanlineMarker:'#A57BEC',backgroundColor:'transparent',borderWidth:0}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
 }
 
 function renderExplorer(el){
@@ -299,7 +355,7 @@ function recalcModel(){
   charts.sens=new Chart(document.getElementById('cSens'),{type:'line',data:{labels:cr.map(function(c){return c+'%';}),datasets:[{label:'Окупаемость',data:lc,borderColor:'#835DE1',tension:.3,pointRadius:3},{label:'Минимум для здоровья (3x)',data:cr.map(function(){return 3;}),borderColor:'#D84D4D',borderDash:[5,5],pointRadius:0}]},options:chartOpts()});
   if(charts.payb)charts.payb.destroy();
   var mo=Array.from({length:18},function(_,i){return i+1;}),cv=mo.map(function(m){return m*arpu*margin;});
-  charts.payb=new Chart(document.getElementById('cPay'),{type:'bar',data:{labels:mo.map(function(m){return 'Мес '+m;}),datasets:[{data:cv,backgroundColor:cv.map(function(v){return v>=cac?'#3F9180':'#A57BEC';}),borderRadius:3}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
+  charts.payb=new Chart(document.getElementById('cPay'),{type:'bar',data:{labels:mo.map(function(m){return 'Мес '+m;}),datasets:[{data:cv,scanline:true,scanlineColor:cv.map(function(v){return v>=cac?'rgba(63,145,128,.15)':'rgba(131,93,225,.15)';}),scanlineMarker:cv.map(function(v){return v>=cac?'#3F9180':'#A57BEC';}),backgroundColor:'transparent',borderWidth:0}]},options:Object.assign({},chartOpts(),{plugins:{legend:{display:false}}})});
 }
 
 
@@ -327,7 +383,7 @@ function recalcFunnel(bv){
   var bR=bP*t.arpu,nR=nP*t.arpu,d=(nR-bR)*30;
   document.getElementById('funnelResults').innerHTML=rc(tipWrap('Конверсия','Покупок сейчас/день'),bP,'good')+rc('Покупок по сценарию/день',nP,nP>=bP?'good':'bad')+rc('Выручка/день','$'+nR,nR>=bR?'good':'warn')+rc('Разница за месяц','$'+(d>=0?'+':'')+d,d>=0?'good':'bad');
   if(charts.fcomp)charts.fcomp.destroy();
-  charts.fcomp=new Chart(document.getElementById('cFC'),{type:'bar',data:{labels:t.funnel.steps,datasets:[{label:'Сейчас',data:bv,backgroundColor:'rgba(131,93,225,.3)',borderColor:'#835DE1',borderWidth:1,borderRadius:4},{label:'Если изменить',data:nv,backgroundColor:'rgba(63,145,128,.3)',borderColor:'#3F9180',borderWidth:1,borderRadius:4}]},options:chartOpts()});
+  charts.fcomp=new Chart(document.getElementById('cFC'),{type:'bar',data:{labels:t.funnel.steps,datasets:[{label:'Сейчас',data:bv,scanline:true,scanlineColor:'rgba(131,93,225,.15)',scanlineMarker:'#835DE1',backgroundColor:'transparent',borderWidth:0},{label:'Если изменить',data:nv,scanline:true,scanlineColor:'rgba(63,145,128,.15)',scanlineMarker:'#3F9180',backgroundColor:'transparent',borderWidth:0}]},options:chartOpts()});
   if(charts.frev)charts.frev.destroy();
   var days=Array.from({length:30},function(_,i){return 'День '+(i+1);});
   charts.frev=new Chart(document.getElementById('cFR'),{type:'line',data:{labels:days,datasets:[{label:'Как сейчас',data:days.map(function(){return bR;}),borderColor:'#949494',borderDash:[4,4],pointRadius:0},{label:'Если изменить',data:days.map(function(){return nR;}),borderColor:'#3F9180',pointRadius:0}]},options:chartOpts()});
@@ -415,7 +471,7 @@ function chatChart(id,type){
   } else if(type==='cmp'){
     new Chart(c,{type:'line',data:{labels:DAYS_30,datasets:[{label:'Alpha',data:DATA.alpha.dau,borderColor:'#835DE1',tension:.3,pointRadius:1},{label:'Beta',data:DATA.beta.dau,borderColor:'#A57BEC',tension:.3,pointRadius:1}]},options:o});
   } else if(type==='ret'){
-    new Chart(c,{type:'bar',data:{labels:['Старт','День 1','День 7','День 14','День 21','День 28','День 35'],datasets:[{data:t.retention,backgroundColor:t.retention.map(function(v){return v>30?'#835DE1':v>20?'#A57BEC':'#D84D4D';}),borderRadius:4}]},options:Object.assign({},o,{plugins:{legend:{display:false}}})});
+    new Chart(c,{type:'bar',data:{labels:['Старт','День 1','День 7','День 14','День 21','День 28','День 35'],datasets:[{data:t.retention,scanline:true,scanlineColor:t.retention.map(function(v){return v>30?'rgba(131,93,225,.18)':v>20?'rgba(165,123,236,.15)':'rgba(216,77,77,.18)';}),scanlineMarker:t.retention.map(function(v){return v>30?'#835DE1':v>20?'#A57BEC':'#D84D4D';}),backgroundColor:'transparent',borderWidth:0}]},options:Object.assign({},o,{plugins:{legend:{display:false}}})});
   } else if(type==='promo'){
     var b=Array.from({length:14},function(){return t.revenue/30;});
     var p=b.map(function(v,i){return v*(i<3?0.85:1.15);});
