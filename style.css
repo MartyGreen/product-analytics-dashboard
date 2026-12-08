@@ -98,7 +98,7 @@ body{font-family:var(--font);background:var(--surface-secondary);color:var(--ink
 /* ── Alerts Block ─────────────────────────────── */
 .alerts-block{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
 .alert-card{flex:1;min-width:260px;display:flex;align-items:center;gap:12px;padding:14px 18px;
-  border-radius:var(--radius-card);cursor:pointer;transition:box-shadow .2s;border:1px solid}
+  border-radius:var(--radius-card);cursor:pointer;transition:box-shadow .2s;border:1px solid;box-shadow:var(--shadow-card)}
 .alert-card:hover{box-shadow:var(--shadow-hover)}
 .alert-card.good{background:var(--success-bg);border-color:var(--success)}
 .alert-card.warn{background:var(--warning-bg);border-color:var(--warning)}
@@ -113,8 +113,8 @@ body{font-family:var(--font);background:var(--surface-secondary);color:var(--ink
 /* ── Chart Widgets ────────────────────────────── */
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
 .chart-widget{background:var(--surface-primary);border-radius:var(--radius-card);padding:20px;
-  border:none;box-shadow:none;transition:box-shadow .2s}
-.chart-widget:hover{box-shadow:none}
+  border:1px solid var(--border);box-shadow:var(--shadow-card);transition:box-shadow .2s}
+.chart-widget:hover{box-shadow:var(--shadow-hover)}
 .chart-widget h3{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--ink)}
 .chart-widget canvas{width:100%!important;max-height:220px}
 .chart-full{grid-column:1/-1}
