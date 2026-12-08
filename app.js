@@ -144,8 +144,8 @@ var DATA = {
 };
 var charts = {};
 var currentTeam = 'alpha';
-var titles = {dashboard:'Обзор',modeling:'Экономика продукта',
-  funnel:'Симулятор воронки',compare:'Сравнение команд',feature:'Оценка фичи',backlog:'Бэклог фичей'};
+var titles = {onboarding:'Huginn — AI-аналитика для продуктовых команд',dashboard:'Обзор',modeling:'Экономика продукта',
+  funnel:'Симулятор воронки',compare:'Сравнение команд',feature:'Оценка фичи',backlog:'Бэклог фичей',glossary:'Словарь терминов'};
 
 document.getElementById('sideNav').addEventListener('click', function(e){
   var btn=e.target.closest('button'); if(!btn)return; showPage(btn.dataset.page,btn);
@@ -164,7 +164,7 @@ function showPage(page,btn){
   document.getElementById('pageTitle').textContent=titles[page]||page;
   Object.values(charts).forEach(function(c){c.destroy();}); charts={};
   var el=document.getElementById('content');
-  var r={dashboard:renderDashboard,modeling:renderModeling,funnel:renderFunnel,compare:renderCompare,feature:renderFeature,backlog:renderBacklog};
+  var r={onboarding:renderOnboarding,dashboard:renderDashboard,modeling:renderModeling,funnel:renderFunnel,compare:renderCompare,feature:renderFeature,backlog:renderBacklog,glossary:renderGlossary};
   (r[page]||r.dashboard)(el);
 }
 
@@ -934,5 +934,85 @@ function clearBacklog(){
   showPage('backlog',null);
 }
 
-showPage('dashboard',document.querySelector('#sideNav button.active'));
+/* ── Onboarding Page ──────────────────────────── */
+function renderOnboarding(el){
+  var logoSvg='<svg width="48" height="48" viewBox="0 0 33 33" fill="none"><defs><clipPath id="ob-cl"><rect width="33" height="33" fill="white"/></clipPath><mask id="ob-ms" fill="white"><path d="M27.961 4.63C33.28 9.77 34.4 17.61 31.26 23.89C29.87 29.39 32.97 32.4 32.99 32.43C32.97 32.4 29.84 29.42 24.4 30.99C18.23 34.35 10.36 33.5 5.04 28.37C-0.31 23.21-1.42 15.3 1.79 9.01C3.11 3.57 0.02 0.59 0.02 0.59C0.02 0.59 3.11 3.57 8.5 2.06C14.68-1.36 22.61-0.53 27.96 4.63Z"/></mask></defs><g clip-path="url(#ob-cl)"><path d="M27.961 4.63C33.28 9.77 34.4 17.61 31.26 23.89C29.87 29.39 32.97 32.4 32.99 32.43C32.97 32.4 29.84 29.42 24.4 30.99C18.23 34.35 10.36 33.5 5.04 28.37C-0.31 23.21-1.42 15.3 1.79 9.01C3.11 3.57 0.02 0.59 0.02 0.59C0.02 0.59 3.11 3.57 8.5 2.06C14.68-1.36 22.61-0.53 27.96 4.63Z" stroke-width="14" stroke="black" mask="url(#ob-ms)" fill="none"/><circle cx="16.5" cy="16.5" r="7.67" fill="#191919"/><ellipse cx="3.7" cy="2.3" rx="3.7" ry="2.3" transform="matrix(-0.927 0.375 0.375 0.927 17.34 8.84)" fill="white"/></g></svg>';
+  var h='<div class="ob-hero"><div class="ob-hero-logo">'+logoSvg+'</div>'+
+    '<h2 class="ob-hero-title">Huginn</h2>'+
+    '<p class="ob-hero-sub">AI-платформа продуктовой аналитики</p>'+
+    '<p class="ob-hero-desc">Единое окно для метрик, экономики, воронок, оценки фич и приоритизации бэклога — с подсказками на понятном языке.</p>'+
+    '<button class="ob-cta" onclick="showPage(\'dashboard\',null)">Перейти к дашборду</button></div>';
+  h+='<div class="ob-section-title">Что умеет Huginn</div><div class="ob-grid">';
+  var caps=[
+    ['◉','Обзор + OKR','dashboard','KPI, алерты, мини-графики, прогресс к целям квартала — всё на одном экране.'],
+    ['◈','Экономика','modeling','Покрути ARPU, CAC, Churn — мгновенно увидишь LTV, Payback, безубыточность.'],
+    ['◇','Воронка','funnel','Симулятор конверсий. Меняешь конверсию — видишь деньги.'],
+    ['◫','Сравнение','compare','Сравни команды по всем KPI бок о бок.'],
+    ['✧','Оценка фичи','feature','RICE + Cost of Delay + Pre-Mortem + Playbook + guardrails.'],
+    ['▤','Бэклог','backlog','Оценённые фичи в приоритизированном списке. Сохраняются между сессиями.'],
+    ['≡','Словарь','glossary','25 терминов простым языком. Тултипы на всех страницах.']
+  ];
+  caps.forEach(function(c){
+    h+='<div class="ob-card" onclick="showPage(\''+c[2]+'\',null)"><div class="ob-card-icon">'+c[0]+'</div><div class="ob-card-title">'+c[1]+'</div><div class="ob-card-desc">'+c[3]+'</div></div>';
+  });
+  h+='</div>';
+  h+=renderOnboardingBottom();
+  el.innerHTML=h;
+}
+
+
+function renderOnboardingBottom(){
+  var h='<div class="ob-section-title">Три killer-фичи оценки</div><div class="ob-grid">';
+  var killers=[
+    ['$','Cost of Delay','Сколько денег теряется каждую неделю промедления. Формула с вашими числами.'],
+    ['!','Pre-Mortem','Фича провалилась через 3 месяца. Генератор ищет причины по 6 категориям рисков.'],
+    ['?','If-Then Playbook','Автоматические чек-листы: «Если нагрузка > 60% — мониторинг, ревью, кэш».']
+  ];
+  killers.forEach(function(c){
+    h+='<div class="ob-card" onclick="showPage(\'feature\',null)"><div class="ob-card-icon" style="background:var(--brand);color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800">'+c[0]+'</div><div class="ob-card-title">'+c[1]+'</div><div class="ob-card-desc">'+c[2]+'</div></div>';
+  });
+  h+='</div>';
+  h+='<div class="ob-section-title">Для кого</div><div class="ob-audience">'+
+    '<div class="ob-audience-item"><span class="ob-audience-emoji">🎯</span><div><strong>Product Manager</strong><br>Решения на данных, а не интуиции.</div></div>'+
+    '<div class="ob-audience-item"><span class="ob-audience-emoji">📊</span><div><strong>Аналитик</strong><br>Единый дашборд вместо десятка SQL-запросов.</div></div>'+
+    '<div class="ob-audience-item"><span class="ob-audience-emoji">🚀</span><div><strong>Руководитель</strong><br>Быстрый срез по командам без погружения в детали.</div></div>'+
+  '</div>';
+  h+='<div class="ob-section-title">Почему Huginn</div><div class="ob-why">'+
+    '<div class="ob-why-item"><div class="ob-why-num">1</div><div><strong>Понятный язык</strong> — все термины по-русски, тултипы на каждом шагу</div></div>'+
+    '<div class="ob-why-item"><div class="ob-why-num">2</div><div><strong>Прозрачные формулы</strong> — каждая цифра показывает, откуда она взялась</div></div>'+
+    '<div class="ob-why-item"><div class="ob-why-num">3</div><div><strong>Мгновенные алерты</strong> — аномалии находятся автоматически</div></div>'+
+    '<div class="ob-why-item"><div class="ob-why-num">4</div><div><strong>Единое окно</strong> — метрики, экономика, воронки, оценка фич, бэклог</div></div>'+
+    '<div class="ob-why-item"><div class="ob-why-num">5</div><div><strong>Сохранение состояния</strong> — оценки не теряются между сессиями</div></div>'+
+  '</div>';
+  h+='<div class="ob-footer"><button class="ob-cta" onclick="showPage(\'dashboard\',null)">Начать работу</button>'+
+  '<p class="ob-footer-note">Huginn — ворон Одина, олицетворение мысли. Видит всё, знает всё, подсказывает вовремя.</p></div>';
+  return h;
+}
+
+/* ── Glossary Page ────────────────────────────── */
+function renderGlossary(el){
+  var h='<div class="glossary-intro">Все термины дашборда в одном месте. '+
+    'Наведи на <span class="tip-trigger" data-term="DAU">ℹ️</span> рядом с термином на любой странице — появится подсказка.</div>'+
+    '<div class="glossary-search"><input type="text" id="glossaryQ" placeholder="Поиск термина…"></div>'+
+    '<div class="glossary-grid" id="glossaryList"></div>';
+  el.innerHTML=h;
+  renderGlossaryList('');
+  document.getElementById('glossaryQ').addEventListener('input',function(e){renderGlossaryList(e.target.value);});
+}
+
+function renderGlossaryList(q){
+  var el=document.getElementById('glossaryList'); if(!el) return;
+  var h='';
+  Object.keys(GLOSSARY).forEach(function(term){
+    var g=GLOSSARY[term];
+    if(q && term.toLowerCase().indexOf(q.toLowerCase())===-1 && g.short.toLowerCase().indexOf(q.toLowerCase())===-1 && g.full.toLowerCase().indexOf(q.toLowerCase())===-1) return;
+    h+='<div class="glossary-card"><div class="glossary-term">'+term+'</div><div class="glossary-short">'+g.short+'</div><div class="glossary-full">'+g.full+'</div></div>';
+  });
+  if(!h) h='<div style="color:var(--ink-tertiary);font-size:13px;padding:20px">Ничего не найдено</div>';
+  el.innerHTML=h;
+}
+
+
+
+showPage('onboarding',document.querySelector('#sideNav button.active'));
 

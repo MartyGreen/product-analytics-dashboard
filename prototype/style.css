@@ -324,6 +324,55 @@ body{font-family:var(--font);background:var(--surface-secondary);color:var(--ink
 .fe-pb-why{font-size:11px;color:var(--ink-tertiary);line-height:1.5;margin-bottom:6px;font-style:italic}
 
 
+/* ── Glossary Page ────────────────────────────── */
+.glossary-intro{font-size:14px;line-height:1.6;color:var(--ink-secondary);
+  padding:20px 24px;background:var(--surface-primary);border-radius:var(--radius-card);
+  border:1px solid var(--border);margin-bottom:20px;box-shadow:var(--shadow-card)}
+.glossary-search{margin-bottom:20px}
+.glossary-search input{width:100%;max-width:400px;padding:12px 20px;border:none;
+  border-radius:var(--radius-input);font-size:16px;font-family:var(--font);transition:.15s;
+  background:var(--form-bg);color:var(--ink);line-height:20px;letter-spacing:.01em}
+.glossary-search input::placeholder{color:#949494}
+.glossary-search input:focus{box-shadow:0 0 0 2px var(--brand-soft);outline:none}
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.glossary-card{background:var(--surface-primary);border:1px solid var(--border);border-radius:var(--radius-card);
+  padding:20px;box-shadow:var(--shadow-card);transition:box-shadow .2s}
+.glossary-card:hover{box-shadow:var(--shadow-hover);border-color:var(--brand-mid)}
+.glossary-term{font-size:16px;font-weight:700;color:var(--brand);margin-bottom:4px}
+.glossary-short{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.glossary-full{font-size:12px;line-height:1.6;color:var(--ink-secondary)}
+
+/* ── Onboarding Page ──────────────────────────── */
+.ob-hero{text-align:center;padding:48px 24px 40px;background:var(--surface-primary);
+  border-radius:var(--radius-card);border:1px solid var(--border);box-shadow:var(--shadow-card);margin-bottom:32px}
+.ob-hero-logo{margin-bottom:16px}
+.ob-hero-title{font-size:36px;font-weight:800;letter-spacing:-.03em;color:var(--ink);margin-bottom:8px}
+.ob-hero-sub{font-size:16px;font-weight:600;color:var(--brand);margin-bottom:12px}
+.ob-hero-desc{font-size:14px;color:var(--ink-secondary);max-width:520px;margin:0 auto 24px;line-height:1.6}
+.ob-cta{padding:12px 32px;background:var(--brand);color:var(--ink-inverse);border:none;
+  border-radius:var(--radius-btn);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);transition:.15s}
+.ob-cta:hover{background:var(--brand-hover)}
+.ob-section-title{font-size:18px;font-weight:700;color:var(--ink);margin-bottom:16px;letter-spacing:-.01em}
+.ob-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:32px}
+.ob-card{background:var(--surface-primary);border:1px solid var(--border);border-radius:var(--radius-card);
+  padding:20px;cursor:pointer;transition:all .2s;box-shadow:var(--shadow-card)}
+.ob-card:hover{box-shadow:var(--shadow-hover);border-color:var(--brand-mid)}
+.ob-card-icon{font-size:24px;margin-bottom:8px}
+.ob-card-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.ob-card-desc{font-size:12px;line-height:1.5;color:var(--ink-secondary)}
+.ob-audience{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:32px}
+.ob-audience-item{display:flex;gap:12px;padding:20px;background:var(--surface-primary);
+  border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-card);font-size:13px;line-height:1.5;color:var(--ink-secondary)}
+.ob-audience-item strong{color:var(--ink)}
+.ob-audience-emoji{font-size:28px;flex-shrink:0}
+.ob-why{display:flex;flex-direction:column;gap:10px;margin-bottom:32px}
+.ob-why-item{display:flex;gap:14px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--ink-secondary)}
+.ob-why-item strong{color:var(--ink)}
+.ob-why-num{width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--ink-inverse);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.ob-footer{text-align:center;padding:32px 0 16px}
+.ob-footer-note{font-size:12px;color:var(--ink-tertiary);margin-top:16px;font-style:italic}
+
 /* ── Tags ─────────────────────────────────────── */
 .mi-tag{display:inline-block;padding:2px 8px;border-radius:var(--radius-tag);font-size:10px;font-weight:600;
   background:var(--brand-soft);color:var(--brand-dark);margin-right:4px}
