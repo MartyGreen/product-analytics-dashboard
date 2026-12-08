@@ -39,19 +39,27 @@
 body{font-family:var(--font);background:var(--surface-secondary);color:var(--ink);display:flex;height:100vh;overflow:hidden;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
 
 /* ── Sidebar ──────────────────────────────────── */
-.sidebar{width:220px;background:var(--ink);color:var(--ink-inverse);display:flex;flex-direction:column;flex-shrink:0}
-.sidebar .logo{padding:20px 16px;font-size:15px;font-weight:600;border-bottom:1px solid #303030;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+.sidebar{width:280px;background:var(--surface-secondary);color:var(--ink);display:flex;flex-direction:column;flex-shrink:0;
+  padding:48px 0 20px 20px}
+.sidebar .logo{padding:0 0 20px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;letter-spacing:-.01em;color:var(--ink)}
 .sidebar .logo span{font-size:20px}
-.sidebar nav{flex:1;padding:8px 0}
-.sidebar nav button{width:100%;text-align:left;background:none;border:none;color:var(--ink-tertiary);
-  padding:10px 16px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .15s;font-family:var(--font);font-weight:500}
-.sidebar nav button:hover{background:#303030;color:var(--ink-inverse)}
-.sidebar nav button.active{background:var(--brand);color:var(--ink-inverse);font-weight:600}
-.sidebar nav button .icon{font-size:16px;width:20px;text-align:center}
-.sidebar .user-block{padding:16px;border-top:1px solid #303030;font-size:12px;color:var(--ink-tertiary)}
-.sidebar .user-block .name{color:var(--ink-inverse);font-weight:600;font-size:13px;margin-bottom:2px}
-.sidebar .team-selector{margin:4px 16px 8px;padding:8px 10px;background:#303030;border:1px solid #474747;
-  color:var(--ink-inverse);border-radius:var(--radius-btn-s);font-size:12px;width:calc(100% - 32px);font-family:var(--font)}
+.sidebar nav{flex:1;display:flex;flex-direction:column;gap:4px;
+  background:var(--surface-primary);border-radius:var(--radius-card);
+  box-shadow:0 4px 8px rgba(0,0,0,.05);padding:20px 0;overflow:hidden}
+.sidebar nav button{width:100%;text-align:left;background:none;border:none;color:var(--ink-secondary);
+  padding:8px 12px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:12px;
+  transition:all .15s;font-family:var(--font);font-weight:500;border-radius:0}
+.sidebar nav button:hover{background:var(--surface-neutral1);color:var(--ink)}
+.sidebar nav button.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
+.sidebar nav button .icon{font-size:18px;width:24px;text-align:center;opacity:.7}
+.sidebar nav button.active .icon{opacity:1}
+.sidebar .user-block{padding:16px 0 0;font-size:10px;color:var(--ink-tertiary);display:flex;align-items:center;gap:10px;font-weight:500;letter-spacing:.01em}
+.sidebar .user-block .avatar{width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--ink-inverse);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.sidebar .user-block .name{color:var(--ink);font-weight:600;font-size:14px;margin-bottom:1px;line-height:18px}
+.sidebar .team-selector{margin:0 0 20px;padding:8px 12px;background:var(--surface-primary);border:1px solid var(--border);
+  color:var(--ink);border-radius:var(--radius-btn-s);font-size:12px;width:100%;font-family:var(--font);font-weight:500;
+  box-shadow:var(--shadow-card)}
 
 /* ── Main Content ─────────────────────────────── */
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
