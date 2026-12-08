@@ -80,7 +80,9 @@ var GLOSSARY = {
   'JTBD':{short:'Задача клиента',full:'Jobs To Be Done — фокус на задаче, а не на функции. «Людям нужна не дрель, а дырка в стене».'},
   'Adoption':{short:'Начали пользоваться',full:'Какой % пользователей начал использовать новую функцию. 15% за месяц — хорошо. <5% — фича не нужна или её не нашли.'},
   'Фича-флаг':{short:'Включение по частям',full:'Механизм включения функции для части пользователей (напр. 10%). Если что-то не так — выключаешь одной кнопкой.'},
-  'Payback':{short:'Срок окупаемости',full:'За сколько месяцев вернутся деньги на привлечение клиента. Payback=2мес — на 3-й месяц чистая прибыль.'}
+  'Payback':{short:'Срок окупаемости',full:'За сколько месяцев вернутся деньги на привлечение клиента. Payback=2мес — на 3-й месяц чистая прибыль.'},
+  'Cost of Delay':{short:'Цена промедления',full:'Сколько денег и пользователей теряется каждую неделю, пока фича не реализована. Лучший аргумент для приоритизации, когда все фичи «срочные».'},
+  'Pre-Mortem':{short:'Предсмертный анализ',full:'Мысленный эксперимент: представляем, что фича провалилась через 3 месяца и ищем наиболее вероятные причины. Развивает критическое мышление и помогает заранее закрыть риски.'}
 };
 
 function tip(term){
@@ -554,8 +556,16 @@ function featureHTML(){
     '<div class="panel fe-p"><div class="section-title">Баланс фичи</div>'+
     '<div class="fe-radar-wrap"><canvas id="cRadar"></canvas></div></div>'+
 
+    '<div class="panel fe-p"><div class="section-title">'+tipWrap('Cost of Delay','💸 Стоимость бездействия')+'</div>'+
+    '<div class="fe-cod" id="feCOD"></div></div>'+
+
     '<div class="panel fe-p"><div class="section-title">AI: «Адвокат дьявола»</div>'+
     '<div class="fe-ai" id="feAI">Двигай ползунки — я буду комментировать.</div></div>'+
+
+    '<div class="panel fe-p"><div class="section-title">☠️ Pre-Mortem</div>'+
+    '<p class="fe-pm-desc">Представим: прошло 3 месяца после релиза, фича провалилась. Почему?</p>'+
+    '<div class="fe-ai" id="fePM">Заполни параметры — появятся сценарии провала.</div>'+
+    '<button class="fe-premortem-btn" onclick="runPreMortem()">☠️ Запустить Pre-Mortem</button></div>'+
 
     '<div class="panel fe-p"><div class="section-title">'+tipWrap('Quick win','Где фича среди уже сделанных?')+'</div>'+
     '<div class="fe-scatter-wrap"><canvas id="cScatter"></canvas></div>'+
@@ -565,6 +575,10 @@ function featureHTML(){
     '<span><span class="fe-dot" style="background:#D84D4D"></span>Провал</span>'+
     '<span><span class="fe-dot fe-pulse" style="background:#835DE1"></span>Новая</span>'+
     '</div></div>'+
+
+    '<div class="panel fe-p"><div class="section-title">📒 Плейбук «Если — То»</div>'+
+    '<p class="fe-pm-desc">Автоматические действия на основе рисков фичи</p>'+
+    '<div class="fe-playbook" id="fePlaybook"></div></div>'+
 
     '<div class="panel fe-p"><button class="fe-export" onclick="copyFeatureSummary()">📋 Скопировать саммари</button>'+
     '<div class="fe-export-hint" id="feCopied"></div></div>';
@@ -670,6 +684,8 @@ function recalcFeature(){
           lBL:{type:'label',xValue:1.5,yValue:8,content:'🤷 Мелочи',font:{size:10},color:'#949494'},
           lBR:{type:'label',xValue:14,yValue:8,content:'⚠️ Дорого и мало',font:{size:10},color:'#D84D4D'}
         }}}}});
+  recalcCOD();
+  recalcPlaybook();
 }
 
 function validatePitch(){
@@ -691,6 +707,7 @@ function updateGuardrails(){
   if(!t||!GUARDRAILS_BY_TYPE[t]){c.innerHTML='';return;}
   c.innerHTML='<div class="fe-gr-title">Ограничители (guardrails):</div>'+
     GUARDRAILS_BY_TYPE[t].map(function(g){return '<div class="fe-gr-item">🛡 '+g+'</div>';}).join('');
+  recalcPlaybook();
 }
 
 function updateReadiness(){
@@ -700,6 +717,105 @@ function updateReadiness(){
   var el=document.getElementById('feReady');
   if(el) el.innerHTML='<div class="fe-rbar"><div class="fe-rfill '+cls+'" style="width:'+pct+'%"></div></div>'+
     '<div class="fe-rtext">Готовность: '+done+'/'+total+' ('+pct+'%)'+(pct>=100?' — можно запускать!':'')+'</div>';
+}
+
+/* ── Cost of Delay ─────────────────────────────── */
+function recalcCOD(){
+  var el=document.getElementById('feCOD'); if(!el) return;
+  var gv=function(id){return parseFloat(document.getElementById(id).value);};
+  var t=DATA[currentTeam];
+  var reach=gv('feReach'),impact=gv('feImpact'),effort=gv('feEffort');
+  var usersAffected=Math.round(t.mau*reach/100);
+  var impactMult=impact/3;
+  var weeklyLoss=Math.round(usersAffected*t.arpu*impactMult*0.1);
+  var devWeeks=effort;
+  var totalDelayCost=weeklyLoss*devWeeks;
+  var monthlyLoss=weeklyLoss*4;
+  var usersLostWeek=Math.round(usersAffected*t.churn/100*0.25*(1+impactMult));
+  var cls=weeklyLoss>5000?'bad':weeklyLoss>1000?'warn':'good';
+  var h='<div class="fe-cod-grid">';
+  h+='<div class="fe-cod-card '+cls+'"><div class="fe-cod-val">$'+weeklyLoss.toLocaleString()+'</div><div class="fe-cod-label">Теряем в неделю</div></div>';
+  h+='<div class="fe-cod-card '+(monthlyLoss>20000?'bad':'warn')+'"><div class="fe-cod-val">$'+monthlyLoss.toLocaleString()+'</div><div class="fe-cod-label">Теряем в месяц</div></div>';
+  h+='<div class="fe-cod-card warn"><div class="fe-cod-val">'+usersLostWeek.toLocaleString()+'</div><div class="fe-cod-label">Пользователей уходят/нед</div></div>';
+  h+='<div class="fe-cod-card '+(totalDelayCost>50000?'bad':'warn')+'"><div class="fe-cod-val">$'+totalDelayCost.toLocaleString()+'</div><div class="fe-cod-label">Цена '+devWeeks+' нед. ожидания</div></div>';
+  h+='</div>';
+  h+='<div class="fe-cod-bar"><div class="fe-cod-timeline">';
+  for(var w=1;w<=Math.min(Math.ceil(devWeeks),12);w++){
+    var pct2=Math.min(w/Math.min(Math.ceil(devWeeks),12)*100,100);
+    h+='<div class="fe-cod-week" style="width:'+(100/Math.min(Math.ceil(devWeeks),12))+'%"><div class="fe-cod-wbar" style="height:'+pct2+'%"></div><div class="fe-cod-wlabel">'+w+'н</div></div>';
+  }
+  h+='</div></div>';
+  h+='<div class="fe-cod-insight">';
+  if(weeklyLoss>5000) h+='🚨 Каждая неделя промедления стоит <strong>$'+weeklyLoss.toLocaleString()+'</strong>. При '+devWeeks+' неделях разработки потеряем <strong>$'+totalDelayCost.toLocaleString()+'</strong>.';
+  else if(weeklyLoss>1000) h+='⚠️ Потери ощутимы — <strong>$'+weeklyLoss.toLocaleString()+'/нед</strong>. Стоит приоритизировать.';
+  else h+='💡 Потери невелики (<strong>$'+weeklyLoss.toLocaleString()+'/нед</strong>). Можно планировать без спешки.';
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+/* ── Pre-Mortem ────────────────────────────────── */
+var PRE_MORTEM_RISKS={
+  lowConf:['Гипотеза не подтвердилась: пользователи вели себя не так, как мы думали. CustDev на 5 людях не репрезентативен.','A/B тест показал нейтральный результат. Мы не заложили время на итерации после запуска.','Оценка была основана на мнении стейкхолдеров, а не на данных. Adoption оказался в 3 раза ниже прогноза.'],
+  heavyDB:['Запрос оказался слишком тяжёлым для пиковой нагрузки. P99 Latency вырос с 200мс до 2.5с.','Read-replica не справилась: лаг репликации привёл к неконсистентным данным. Пользователи потеряли доверие.','DBA обнаружил full table scan на 50M строк только после деплоя. Откат занял 6 часов.'],
+  fastShip:['Запустили без тестов — баг в проде в первый день. Hotfix ушёл 3 дня. Пользователи запомнили «сырость».','Тех. долг накопился: следующие 2 фичи заняли x2 по времени из-за костылей.','Юристы заблокировали доступ к данным через неделю — не прошли compliance review.'],
+  bigEffort:['Скоуп разросся на 40% к середине проекта. Дедлайн сдвинулся на 2 месяца.','Ключевой разработчик ушёл на 3-й неделе. Новый вникал 2 недели. Знания не были документированы.','За время разработки конкурент выпустил аналог. Наш вариант устарел до релиза.'],
+  narrowReach:['Фича работает, но ей пользуются 47 человек. ROI не оправдывает затраты на поддержку.','Узкая аудитория оказалась не теми, кто платит. Влияние на MRR — нулевое.','Power-users довольны, но массовый пользователь не понимает зачем это. Adoption = 2%.'],
+  noMetrics:['Никто не заложил метрики до запуска. Через 3 месяца не можем доказать, что фича работает.','Целевая метрика выросла, но оказалось — это сезонность. Решение продолжать было ошибкой.','Guardrails не настроены: NPS просел на 12 пунктов, но заметили только через 6 недель.']
+};
+
+function runPreMortem(){
+  var el=document.getElementById('fePM'); if(!el) return;
+  var gv=function(id){return parseFloat(document.getElementById(id).value);};
+  var conf=gv('feConf'),comp=gv('feComp'),ttm=gv('feTTM'),effort=gv('feEffort'),reach=gv('feReach');
+  var tgt=document.getElementById('feTgt').value;
+  var risks=[];
+  if(conf<50) risks.push({cat:'Низкая уверенность',items:PRE_MORTEM_RISKS.lowConf,sev:'high'});
+  if(comp>60) risks.push({cat:'Нагрузка на БД',items:PRE_MORTEM_RISKS.heavyDB,sev:'high'});
+  if(ttm<30) risks.push({cat:'Скорость без качества',items:PRE_MORTEM_RISKS.fastShip,sev:'mid'});
+  if(effort>=8) risks.push({cat:'Большой скоуп',items:PRE_MORTEM_RISKS.bigEffort,sev:'mid'});
+  if(reach<20) risks.push({cat:'Узкий охват',items:PRE_MORTEM_RISKS.narrowReach,sev:'low'});
+  if(!tgt) risks.push({cat:'Нет метрики успеха',items:PRE_MORTEM_RISKS.noMetrics,sev:'high'});
+  if(!risks.length){
+    el.innerHTML='<div class="fe-ai-msg" style="border-left-color:var(--success)">✅ Параметры выглядят здоровыми. Основные risk-зоны покрыты. Но помни: главный риск — тот, о котором мы не подумали.</div>';
+    return;
+  }
+  var sevIcon={high:'🔴',mid:'🟡',low:'🟢'};
+  var d=new Date(Date.now()+90*86400000);
+  var h='<div class="fe-pm-scenario">📅 <strong>Дата:</strong> '+d.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+'<br>📌 <strong>Статус:</strong> Фича провалилась. Вот наиболее вероятные причины:</div>';
+  risks.forEach(function(r){
+    var pick=r.items[Math.floor(Math.random()*r.items.length)];
+    h+='<div class="fe-pm-risk"><div class="fe-pm-sev">'+sevIcon[r.sev]+'</div><div><div class="fe-pm-cat">'+r.cat+'</div><div class="fe-pm-text">'+pick+'</div></div></div>';
+  });
+  h+='<div class="fe-pm-action">💡 <strong>Что делать:</strong> Для каждого риска выше определите mitigation plan до начала разработки.</div>';
+  el.innerHTML=h;
+}
+
+/* ── If-Then Playbook ──────────────────────────── */
+function recalcPlaybook(){
+  var el=document.getElementById('fePlaybook'); if(!el) return;
+  var gv=function(id){return parseFloat(document.getElementById(id).value);};
+  var conf=gv('feConf'),comp=gv('feComp'),ttm=gv('feTTM'),effort=gv('feEffort'),reach=gv('feReach');
+  var ftype=document.getElementById('feType').value;
+  var tgt=document.getElementById('feTgt').value;
+  var plays=[];
+  if(comp>60) plays.push({cond:'Нагрузка на БД > 60%',icon:'🗄',actions:['DevOps: мониторинг P99 Latency в день релиза','DBA: ревью всех новых запросов до мержа','Backend: подготовить read-replica / кэш-слой','QA: нагрузочное тестирование на x2 от пика']});
+  if(ttm<30) plays.push({cond:'Сдвиг к скорости (TTM < 30)',icon:'⚡',actions:['Tech Lead: спринт рефакторинга после релиза','QA: smoke-тесты на критический путь','PM: определить MVP-скоуп — что точно НЕ входит','Legal: быстрый compliance-чек до деплоя']});
+  if(conf<40) plays.push({cond:'Низкая уверенность (< 40%)',icon:'🔬',actions:['UX Research: 5 интервью с целевыми пользователями','PM: запустить fake door test на 1 неделю','Analytics: настроить воронку для измерения interest','НЕ начинать разработку до получения данных']});
+  if(effort>=10) plays.push({cond:'Крупная фича (≥ 10 недель)',icon:'🏗',actions:['PM: разбить на фазы — MVP → v1 → v2','Team Lead: назначить backup на ключевые роли','PM: еженедельный check-in с метрикой прогресса','Architecture: ADR до старта']});
+  if(reach>60&&conf>70) plays.push({cond:'Широкий охват + высокая уверенность',icon:'🚀',actions:['PM: rollout-план (10% → 50% → 100%)','Support: обновить FAQ и шаблоны ответов','Marketing: анонс в release notes','Analytics: A/B тест с контрольной группой']});
+  if(!tgt) plays.push({cond:'Метрика успеха не выбрана',icon:'📊',actions:['PM: определить North Star Metric для фичи','Analytics: завести события ДО разработки','Team: success + fail criteria','PM: checkpoint через 2 недели после запуска']});
+  if(ftype==='Монетизация') plays.push({cond:'Тип: Монетизация',icon:'💰',actions:['Finance: прогноз влияния на ARPU и MRR','Support: мониторинг тикетов о ценообразовании','PM: A/B тест перед массовым rollout','Legal: проверка тарифной политики']});
+  if(!plays.length){
+    el.innerHTML='<div class="fe-pb-empty">Параметры сбалансированы — специальных действий не требуется. Покрути ползунки для рекомендаций.</div>';
+    return;
+  }
+  var h='';
+  plays.forEach(function(p){
+    h+='<div class="fe-pb-block"><div class="fe-pb-cond">'+p.icon+' <strong>Если:</strong> '+p.cond+'</div><div class="fe-pb-then"><strong>То:</strong></div><ul class="fe-pb-actions">';
+    p.actions.forEach(function(a){ h+='<li>'+a+'</li>'; });
+    h+='</ul></div>';
+  });
+  el.innerHTML=h;
 }
 
 function copyFeatureSummary(){
@@ -732,6 +848,14 @@ function copyFeatureSummary(){
     '- Тип фичи: '+ftype+'\n'+
     '- Готовность: '+done+'/'+total+'\n\n'+
     '### AI-анализ\n'+aiText+'\n';
+
+  var codEl=document.getElementById('feCOD');
+  if(codEl) txt+='\n### Стоимость бездействия\n'+codEl.innerText+'\n';
+  var pmEl=document.getElementById('fePM');
+  if(pmEl&&pmEl.innerText.indexOf('Заполни')===-1) txt+='\n### Pre-Mortem\n'+pmEl.innerText+'\n';
+  var pbEl=document.getElementById('fePlaybook');
+  if(pbEl&&pbEl.innerText) txt+='\n### Плейбук «Если — То»\n'+pbEl.innerText+'\n';
+
 
   if(navigator.clipboard){
     navigator.clipboard.writeText(txt).then(function(){
