@@ -733,7 +733,18 @@ function recalcCOD(){
   var monthlyLoss=weeklyLoss*4;
   var usersLostWeek=Math.round(usersAffected*t.churn/100*0.25*(1+impactMult));
   var cls=weeklyLoss>5000?'bad':weeklyLoss>1000?'warn':'good';
-  var h='<div class="fe-cod-grid">';
+
+  /* formula explanation */
+  var h='<div class="fe-cod-formula">';
+  h+='<div class="fe-cod-formula-title">Как считается</div>';
+  h+='<div class="fe-cod-step"><span class="fe-cod-num">1</span> <strong>Затронутые пользователи</strong> = MAU × Охват = '+t.mau.toLocaleString()+' × '+reach+'% = <strong>'+usersAffected.toLocaleString()+'</strong></div>';
+  h+='<div class="fe-cod-step"><span class="fe-cod-num">2</span> <strong>Коэффициент влияния</strong> = Влияние ÷ 3 = '+impact+' ÷ 3 = <strong>'+(impactMult).toFixed(2)+'</strong> <span class="fe-cod-why">(нормализуем шкалу 0.25–3 → 0–1)</span></div>';
+  h+='<div class="fe-cod-step"><span class="fe-cod-num">3</span> <strong>Потери/нед</strong> = Пользователи × ARPU × Влияние × 10% = '+usersAffected.toLocaleString()+' × $'+t.arpu+' × '+(impactMult).toFixed(2)+' × 0.1 = <strong>$'+weeklyLoss.toLocaleString()+'</strong> <span class="fe-cod-why">(10% — доля выручки, зависящая от одной фичи)</span></div>';
+  h+='<div class="fe-cod-step"><span class="fe-cod-num">4</span> <strong>Уходят/нед</strong> = Пользователи × Churn × ¼ × (1 + Влияние) = '+usersAffected.toLocaleString()+' × '+t.churn+'% × 0.25 × '+(1+impactMult).toFixed(2)+' = <strong>'+usersLostWeek.toLocaleString()+'</strong> <span class="fe-cod-why">(¼ churn = недельная доля; отсутствие фичи усиливает отток)</span></div>';
+  h+='<div class="fe-cod-step"><span class="fe-cod-num">5</span> <strong>Цена ожидания</strong> = Потери/нед × Недели разработки = $'+weeklyLoss.toLocaleString()+' × '+devWeeks+' = <strong>$'+totalDelayCost.toLocaleString()+'</strong></div>';
+  h+='</div>';
+
+  h+='<div class="fe-cod-grid">';
   h+='<div class="fe-cod-card '+cls+'"><div class="fe-cod-val">$'+weeklyLoss.toLocaleString()+'</div><div class="fe-cod-label">Теряем в неделю</div></div>';
   h+='<div class="fe-cod-card '+(monthlyLoss>20000?'bad':'warn')+'"><div class="fe-cod-val">$'+monthlyLoss.toLocaleString()+'</div><div class="fe-cod-label">Теряем в месяц</div></div>';
   h+='<div class="fe-cod-card warn"><div class="fe-cod-val">'+usersLostWeek.toLocaleString()+'</div><div class="fe-cod-label">Пользователей уходят/нед</div></div>';
@@ -769,12 +780,12 @@ function runPreMortem(){
   var conf=gv('feConf'),comp=gv('feComp'),ttm=gv('feTTM'),effort=gv('feEffort'),reach=gv('feReach');
   var tgt=document.getElementById('feTgt').value;
   var risks=[];
-  if(conf<50) risks.push({cat:'Низкая уверенность',items:PRE_MORTEM_RISKS.lowConf,sev:'high'});
-  if(comp>60) risks.push({cat:'Нагрузка на БД',items:PRE_MORTEM_RISKS.heavyDB,sev:'high'});
-  if(ttm<30) risks.push({cat:'Скорость без качества',items:PRE_MORTEM_RISKS.fastShip,sev:'mid'});
-  if(effort>=8) risks.push({cat:'Большой скоуп',items:PRE_MORTEM_RISKS.bigEffort,sev:'mid'});
-  if(reach<20) risks.push({cat:'Узкий охват',items:PRE_MORTEM_RISKS.narrowReach,sev:'low'});
-  if(!tgt) risks.push({cat:'Нет метрики успеха',items:PRE_MORTEM_RISKS.noMetrics,sev:'high'});
+  if(conf<50) risks.push({cat:'Низкая уверенность',why:'Уверенность = '+conf+'% (порог: 50%). Без подтверждённых данных каждая вторая гипотеза проваливается.',items:PRE_MORTEM_RISKS.lowConf,sev:'high'});
+  if(comp>60) risks.push({cat:'Нагрузка на БД',why:'Нагрузка = '+comp+'/100 (порог: 60). Тяжёлые запросы — #1 причина деградации после релиза.',items:PRE_MORTEM_RISKS.heavyDB,sev:'high'});
+  if(ttm<30) risks.push({cat:'Скорость без качества',why:'TTM = '+ttm+'/100 (порог: 30). Сдвиг к скорости повышает вероятность багов и tech debt.',items:PRE_MORTEM_RISKS.fastShip,sev:'mid'});
+  if(effort>=8) risks.push({cat:'Большой скоуп',why:'Затраты = '+effort+' нед (порог: 8). Проекты > 2 мес. вдвое чаще уходят в scope creep.',items:PRE_MORTEM_RISKS.bigEffort,sev:'mid'});
+  if(reach<20) risks.push({cat:'Узкий охват',why:'Охват = '+reach+'% (порог: 20%). Фича для <20% пользователей редко окупает затраты.',items:PRE_MORTEM_RISKS.narrowReach,sev:'low'});
+  if(!tgt) risks.push({cat:'Нет метрики успеха',why:'Целевая метрика не выбрана. Без метрики невозможно понять, сработала ли фича.',items:PRE_MORTEM_RISKS.noMetrics,sev:'high'});
   if(!risks.length){
     el.innerHTML='<div class="fe-ai-msg" style="border-left-color:var(--success)">✅ Параметры выглядят здоровыми. Основные risk-зоны покрыты. Но помни: главный риск — тот, о котором мы не подумали.</div>';
     return;
@@ -784,7 +795,7 @@ function runPreMortem(){
   var h='<div class="fe-pm-scenario">📅 <strong>Дата:</strong> '+d.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+'<br>📌 <strong>Статус:</strong> Фича провалилась. Вот наиболее вероятные причины:</div>';
   risks.forEach(function(r){
     var pick=r.items[Math.floor(Math.random()*r.items.length)];
-    h+='<div class="fe-pm-risk"><div class="fe-pm-sev">'+sevIcon[r.sev]+'</div><div><div class="fe-pm-cat">'+r.cat+'</div><div class="fe-pm-text">'+pick+'</div></div></div>';
+    h+='<div class="fe-pm-risk"><div class="fe-pm-sev">'+sevIcon[r.sev]+'</div><div><div class="fe-pm-cat">'+r.cat+'</div><div class="fe-pm-why">'+r.why+'</div><div class="fe-pm-text">'+pick+'</div></div></div>';
   });
   h+='<div class="fe-pm-action">💡 <strong>Что делать:</strong> Для каждого риска выше определите mitigation plan до начала разработки.</div>';
   el.innerHTML=h;
@@ -798,20 +809,20 @@ function recalcPlaybook(){
   var ftype=document.getElementById('feType').value;
   var tgt=document.getElementById('feTgt').value;
   var plays=[];
-  if(comp>60) plays.push({cond:'Нагрузка на БД > 60%',icon:'🗄',actions:['DevOps: мониторинг P99 Latency в день релиза','DBA: ревью всех новых запросов до мержа','Backend: подготовить read-replica / кэш-слой','QA: нагрузочное тестирование на x2 от пика']});
-  if(ttm<30) plays.push({cond:'Сдвиг к скорости (TTM < 30)',icon:'⚡',actions:['Tech Lead: спринт рефакторинга после релиза','QA: smoke-тесты на критический путь','PM: определить MVP-скоуп — что точно НЕ входит','Legal: быстрый compliance-чек до деплоя']});
-  if(conf<40) plays.push({cond:'Низкая уверенность (< 40%)',icon:'🔬',actions:['UX Research: 5 интервью с целевыми пользователями','PM: запустить fake door test на 1 неделю','Analytics: настроить воронку для измерения interest','НЕ начинать разработку до получения данных']});
-  if(effort>=10) plays.push({cond:'Крупная фича (≥ 10 недель)',icon:'🏗',actions:['PM: разбить на фазы — MVP → v1 → v2','Team Lead: назначить backup на ключевые роли','PM: еженедельный check-in с метрикой прогресса','Architecture: ADR до старта']});
-  if(reach>60&&conf>70) plays.push({cond:'Широкий охват + высокая уверенность',icon:'🚀',actions:['PM: rollout-план (10% → 50% → 100%)','Support: обновить FAQ и шаблоны ответов','Marketing: анонс в release notes','Analytics: A/B тест с контрольной группой']});
-  if(!tgt) plays.push({cond:'Метрика успеха не выбрана',icon:'📊',actions:['PM: определить North Star Metric для фичи','Analytics: завести события ДО разработки','Team: success + fail criteria','PM: checkpoint через 2 недели после запуска']});
-  if(ftype==='Монетизация') plays.push({cond:'Тип: Монетизация',icon:'💰',actions:['Finance: прогноз влияния на ARPU и MRR','Support: мониторинг тикетов о ценообразовании','PM: A/B тест перед массовым rollout','Legal: проверка тарифной политики']});
+  if(comp>60) plays.push({cond:'Нагрузка на БД > 60%',why:'Текущее значение: '+comp+'/100. При нагрузке выше 60 растёт риск деградации — нужны превентивные меры.',icon:'🗄',actions:['DevOps: мониторинг P99 Latency в день релиза','DBA: ревью всех новых запросов до мержа','Backend: подготовить read-replica / кэш-слой','QA: нагрузочное тестирование на x2 от пика']});
+  if(ttm<30) plays.push({cond:'Сдвиг к скорости (TTM < 30)',why:'Текущее значение: '+ttm+'/100. Быстрый запуск требует страховки от технического долга.',icon:'⚡',actions:['Tech Lead: спринт рефакторинга после релиза','QA: smoke-тесты на критический путь','PM: определить MVP-скоуп — что точно НЕ входит','Legal: быстрый compliance-чек до деплоя']});
+  if(conf<40) plays.push({cond:'Низкая уверенность (< 40%)',why:'Текущее значение: '+conf+'%. Без валидации высок риск разработки ненужного — сначала данные.',icon:'🔬',actions:['UX Research: 5 интервью с целевыми пользователями','PM: запустить fake door test на 1 неделю','Analytics: настроить воронку для измерения interest','НЕ начинать разработку до получения данных']});
+  if(effort>=10) plays.push({cond:'Крупная фича (≥ 10 недель)',why:'Текущее значение: '+effort+' нед. Крупные проекты требуют фазирования и risk management.',icon:'🏗',actions:['PM: разбить на фазы — MVP → v1 → v2','Team Lead: назначить backup на ключевые роли','PM: еженедельный check-in с метрикой прогресса','Architecture: ADR до старта']});
+  if(reach>60&&conf>70) plays.push({cond:'Широкий охват + высокая уверенность',why:'Охват '+reach+'%, уверенность '+conf+'%. Масштабный запуск — нужен план постепенного rollout.',icon:'🚀',actions:['PM: rollout-план (10% → 50% → 100%)','Support: обновить FAQ и шаблоны ответов','Marketing: анонс в release notes','Analytics: A/B тест с контрольной группой']});
+  if(!tgt) plays.push({cond:'Метрика успеха не выбрана',why:'Без целевой метрики невозможно оценить результат. Определите критерии до старта.',icon:'📊',actions:['PM: определить North Star Metric для фичи','Analytics: завести события ДО разработки','Team: success + fail criteria','PM: checkpoint через 2 недели после запуска']});
+  if(ftype==='Монетизация') plays.push({cond:'Тип: Монетизация',why:'Фичи, влияющие на деньги, требуют особой осторожности — ошибка может стоить доверия.',icon:'💰',actions:['Finance: прогноз влияния на ARPU и MRR','Support: мониторинг тикетов о ценообразовании','PM: A/B тест перед массовым rollout','Legal: проверка тарифной политики']});
   if(!plays.length){
     el.innerHTML='<div class="fe-pb-empty">Параметры сбалансированы — специальных действий не требуется. Покрути ползунки для рекомендаций.</div>';
     return;
   }
   var h='';
   plays.forEach(function(p){
-    h+='<div class="fe-pb-block"><div class="fe-pb-cond">'+p.icon+' <strong>Если:</strong> '+p.cond+'</div><div class="fe-pb-then"><strong>То:</strong></div><ul class="fe-pb-actions">';
+    h+='<div class="fe-pb-block"><div class="fe-pb-cond">'+p.icon+' <strong>Если:</strong> '+p.cond+'</div><div class="fe-pb-why">'+p.why+'</div><div class="fe-pb-then"><strong>То:</strong></div><ul class="fe-pb-actions">';
     p.actions.forEach(function(a){ h+='<li>'+a+'</li>'; });
     h+='</ul></div>';
   });
