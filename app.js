@@ -856,8 +856,18 @@ function loadFEState(){
 
 /* ── Backlog: saved feature evaluations ──────────── */
 var BACKLOG_KEY='huginn_backlog';
-function getBacklog(){
-  try{var raw=localStorage.getItem(BACKLOG_KEY);return raw?JSON.parse(raw):[];}catch(e){return [];}
+function getBacklog(strict){
+  try{
+    var raw=localStorage.getItem(BACKLOG_KEY);
+    var items=raw===null?[]:JSON.parse(raw);
+    if(!Array.isArray(items)) throw new Error('Invalid backlog data');
+    return items;
+  }catch(e){if(strict) throw e;return [];}
+}
+function escapeBacklogText(value){
+  return String(value==null?'':value).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
 }
 function saveToBacklog(){
   var jtbd=(document.getElementById('feJtbd')||{}).value||'';
@@ -877,9 +887,16 @@ function saveToBacklog(){
     date:new Date().toLocaleDateString('ru'),
     team:currentTeam
   };
-  var bl=getBacklog();
-  bl.unshift(item);
-  try{localStorage.setItem(BACKLOG_KEY,JSON.stringify(bl));}catch(e){}
+  try{
+    var bl=getBacklog(true);
+    bl.unshift(item);
+    localStorage.setItem(BACKLOG_KEY,JSON.stringify(bl));
+  }catch(e){
+    var hint=document.getElementById('feCopied');
+    if(hint){hint.textContent='Не удалось сохранить фичу. Проверьте доступ к хранилищу браузера.';hint.className='fe-export-hint warn';}
+    else alert('Не удалось сохранить фичу.');
+    return;
+  }
   var h=document.getElementById('feCopied');
   if(h){h.textContent='✅ Сохранено в бэклог!';h.className='fe-export-hint good';
     setTimeout(function(){h.textContent='';h.className='fe-export-hint';},3000);}
@@ -910,13 +927,13 @@ function renderBacklog(el){
     h+='<div class="bl-rank">#'+(idx+1)+'</div>';
     h+='<div class="bl-body">';
     h+='<div class="bl-card-head"><span class="bl-score '+cls+'">'+item.score+'</span><span class="bl-verdict '+cls+'">'+verdict+'</span>';
-    if(item.type) h+='<span class="mi-tag">'+item.type+'</span>';
-    if(item.target) h+='<span class="mi-tag" style="background:var(--success-bg);color:#065f46">'+item.target+'</span>';
+    if(item.type) h+='<span class="mi-tag">'+escapeBacklogText(item.type)+'</span>';
+    if(item.target) h+='<span class="mi-tag" style="background:var(--success-bg);color:#065f46">'+escapeBacklogText(item.target)+'</span>';
     h+='</div>';
-    h+='<div class="bl-jtbd">'+item.jtbd+'</div>';
-    if(item.sol) h+='<div class="bl-sol">'+item.sol+'</div>';
+    h+='<div class="bl-jtbd">'+escapeBacklogText(item.jtbd)+'</div>';
+    if(item.sol) h+='<div class="bl-sol">'+escapeBacklogText(item.sol)+'</div>';
     h+='<div class="bl-params">Охват '+item.reach+'% · Влияние '+item.impact+' · Уверенность '+item.conf+'% · Затраты '+item.effort+' нед</div>';
-    h+='<div class="bl-meta">'+item.date+'<button class="bl-del" onclick="removeBacklogItem('+item.id+')">Удалить</button></div>';
+    h+='<div class="bl-meta">'+escapeBacklogText(item.date)+'<button class="bl-del" onclick="removeBacklogItem('+item.id+')">Удалить</button></div>';
     h+='</div></div>';
   });
   h+='</div>';
