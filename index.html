@@ -1,61 +1,134 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Huginn</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 33 33'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Crect width='33' height='33' fill='white'/%3E%3C/clipPath%3E%3Cmask id='m' fill='white'%3E%3Cpath d='M27.961 4.6303C33.2791 9.76589 34.402 17.6098 31.2566 23.8879C29.8733 29.3854 32.9686 32.4036 32.9941 32.4284C32.9685 32.4037 29.8443 29.4155 24.3989 30.9893C18.2343 34.3524 10.3556 33.5043 5.03732 28.3685C-0.309596 23.2051-1.41521 15.3041 1.79388 9.00918C3.10675 3.56642 0.0246107 0.590098 0.0246107 0.590098C0.0246107 0.590098 3.10686 3.56631 8.50099 2.06376C14.6799-1.36253 22.6144-0.532929 27.961 4.6303Z'/%3E%3C/mask%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Cpath d='M27.961 4.6303C33.2791 9.76589 34.402 17.6098 31.2566 23.8879C29.8733 29.3854 32.9686 32.4036 32.9941 32.4284C32.9685 32.4037 29.8443 29.4155 24.3989 30.9893C18.2343 34.3524 10.3556 33.5043 5.03732 28.3685C-0.309596 23.2051-1.41521 15.3041 1.79388 9.00918C3.10675 3.56642 0.0246107 0.590098 0.0246107 0.590098C0.0246107 0.590098 3.10686 3.56631 8.50099 2.06376C14.6799-1.36253 22.6144-0.532929 27.961 4.6303Z' stroke-width='14' stroke='black' mask='url(%23m)' fill='none'/%3E%3Ccircle cx='16.5093' cy='16.5093' r='7.67334' fill='%23191919'/%3E%3Cellipse cx='3.70691' cy='2.32172' rx='3.70691' ry='2.32172' transform='matrix(-0.927184 0.374607 0.374607 0.927184 17.3434 8.83594)' fill='white'/%3E%3C/g%3E%3C/svg%3E">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
-<link rel="stylesheet" href="style.css?v=11">
-</head>
-<body>
-
-<!-- SIDEBAR -->
-<aside class="sidebar">
-  <div class="logo"><svg width="32" height="32" viewBox="0 0 33 33" fill="none"><defs><clipPath id="cl"><rect width="33" height="33" fill="white"/></clipPath><mask id="ms" fill="white"><path d="M27.961 4.6303C33.2791 9.76589 34.402 17.6098 31.2566 23.8879C29.8733 29.3854 32.9686 32.4036 32.9941 32.4284C32.9685 32.4037 29.8443 29.4155 24.3989 30.9893C18.2343 34.3524 10.3556 33.5043 5.03732 28.3685C-0.309596 23.2051-1.41521 15.3041 1.79388 9.00918C3.10675 3.56642 0.0246107 0.590098 0.0246107 0.590098C0.0246107 0.590098 3.10686 3.56631 8.50099 2.06376C14.6799-1.36253 22.6144-0.532929 27.961 4.6303Z"/></mask></defs><g clip-path="url(#cl)"><path d="M27.961 4.6303C33.2791 9.76589 34.402 17.6098 31.2566 23.8879C29.8733 29.3854 32.9686 32.4036 32.9941 32.4284C32.9685 32.4037 29.8443 29.4155 24.3989 30.9893C18.2343 34.3524 10.3556 33.5043 5.03732 28.3685C-0.309596 23.2051-1.41521 15.3041 1.79388 9.00918C3.10675 3.56642 0.0246107 0.590098 0.0246107 0.590098C0.0246107 0.590098 3.10686 3.56631 8.50099 2.06376C14.6799-1.36253 22.6144-0.532929 27.961 4.6303Z" stroke-width="14" stroke="black" mask="url(#ms)" fill="none"/><circle cx="16.5093" cy="16.5093" r="7.67334" fill="#191919"/><ellipse cx="3.70691" cy="2.32172" rx="3.70691" ry="2.32172" transform="matrix(-0.927184 0.374607 0.374607 0.927184 17.3434 8.83594)" fill="white"/></g></svg> Huginn</div>
-
-  <nav id="sideNav">
-    <button class="active" data-page="onboarding"><span class="icon">✦</span>О проекте</button>
-    <button data-page="dashboard"><span class="icon">◉</span>Обзор</button>
-    <button data-page="modeling"><span class="icon">◈</span>Экономика</button>
-    <button data-page="funnel"><span class="icon">◇</span>Воронка</button>
-    <button data-page="compare"><span class="icon">◫</span>Сравнение</button>
-    <button data-page="feature"><span class="icon">✧</span>Оценка фичи</button>
-    <button data-page="backlog"><span class="icon">▤</span>Бэклог фичей</button>
-    <button data-page="glossary"><span class="icon">≡</span>Словарь терминов</button>
-  </nav>
-  <div class="user-block">
-    <div class="avatar">АВ</div>
-    <div>
-      <div class="name">Алексей Варакшин</div>
-      Product Manager
-    </div>
-  </div>
-</aside>
-
-<!-- MAIN -->
-<div class="main">
-<div class="topbar">
-  <h1 id="pageTitle">Обзор</h1>
-  <div class="controls">
-    <select class="team-selector" id="teamSelector">
-      <option>Команда Alpha</option>
-      <option>Команда Beta</option>
-      <option>Команда Gamma</option>
-    </select>
-    <select id="periodSelect">
-      <option>Последние 7 дней</option>
-      <option selected>Последние 30 дней</option>
-      <option>Последние 90 дней</option>
-      <option>Этот месяц</option>
-    </select>
-    <button class="primary" onclick="showPage('feature',null)">Оценить фичу</button>
-  </div>
-</div>
-<div class="content" id="content"></div>
-</div>
-
-<script src="app.js?v=11"></script>
-</body>
-</html>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Huginn · Обзор продукта</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#20212b;font:14px/1.45 Arial,sans-serif;--p:#7851db;--line:#e6e7ed}button,select,input{font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:9px;padding:9px 12px;cursor:pointer}button:hover:not(:disabled),select:hover{border-color:var(--p);color:var(--p)}button:disabled{color:#9699a5;cursor:default}aside{position:fixed;width:216px;inset:0 auto 0 0;background:white;border-right:1px solid var(--line);padding:25px 15px;overflow:auto}.logo{font-size:24px;font-weight:bold;letter-spacing:-1px;display:flex;align-items:center;gap:9px;padding:0 10px 28px}aside button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;padding:11px;overflow-wrap:anywhere}aside button svg{width:18px;flex:none}.on{background:#f1ecff;color:#6741c9;font-weight:600}aside small{display:block;margin:26px 10px 8px;text-transform:uppercase;font-size:10px;letter-spacing:1.2px}small,.muted{color:#707585;font-size:12px}main{margin-left:216px;padding:26px 3vw 50px;max-width:1700px}.row,header,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.between{justify-content:space-between}.pill{font-size:12px;color:#735521;background:#fff2d8;border-radius:20px;padding:5px 10px}.primary{background:var(--p);border-color:var(--p);color:white;font-weight:600}.primary:hover:not(:disabled){background:#6038bf;color:white}h1{font-size:29px;letter-spacing:-1px;margin:6px 0}h2{font-size:17px;letter-spacing:-.35px;margin:0 0 5px}h3{font-size:14px;margin:22px 0 6px}.tools{margin:18px 0 8px}.tools select:first-child{font-weight:bold}.tools label{display:flex;align-items:center;gap:6px;font-size:13px}input{accent-color:var(--p)}.grid,.plots{display:grid;gap:15px;margin:18px 0;grid-template-columns:repeat(4,minmax(0,1fr))}.plots{grid-template-columns:1.8fr 1fr}.panel,.kpi{background:white;border:1px solid var(--line);border-radius:16px;min-width:0;padding:21px}.kpi{text-align:left;position:relative;padding:17px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:8px}.kpi.sel{box-shadow:inset 0 0 0 1.5px var(--p);border-color:var(--p)}.num{font-size:clamp(20px,1.85vw,32px);letter-spacing:-.8px;font-weight:600}.kpi canvas{height:36px}.up,.down{display:inline-block;font-size:12px;font-weight:bold;color:#117460;background:#e5f7f0;padding:3px 7px;border-radius:6px}.down{color:#b63e49;background:#fff0f0}canvas{display:block;width:100%;height:255px}.chart{position:relative;margin-top:20px}.tip{position:absolute;pointer-events:none;background:#222235;color:white;padding:10px;border-radius:8px;font-size:12px;top:0;white-space:pre-line}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:#666b7b;margin-top:12px}.legend span:before{content:"";display:inline-block;width:18px;border-top:3px solid var(--p);vertical-align:middle;margin-right:5px}.legend span+span:before{border-top:2px dashed #9197ab}.step{margin:20px 0 0;font-size:13px}.track{height:10px;background:#f1eff9;border-radius:5px;overflow:hidden;margin-top:7px}.track div{height:100%;background:var(--p);border-radius:5px}.info{background:#f4f1ff;color:#513c88;padding:12px;margin-top:18px;border-radius:10px;font-size:13px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:14px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{font-weight:400;color:#686c7b}td:first-child,th:first-child{text-align:left}.link{border:0;padding:0;color:#6840cb;background:transparent}dialog{border:0;border-radius:18px;width:min(480px,94vw);padding:25px;color:inherit}dialog::backdrop{background:#1c163950}dialog label{display:block;padding:8px 0}dialog input[type=text]{width:100%;cursor:text}dialog p{color:#595e70}#mobile{display:none}
+@media(max-width:1150px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plots{grid-template-columns:1fr}aside{width:193px}main{margin-left:193px}}
+@media(max-width:780px){#mobile{display:block}aside{display:none;z-index:5;top:62px;width:235px;box-shadow:8px 10px 30px #2222}aside.open{display:block}main{margin:0;padding:12px}.panel,.kpi{padding:13px}.grid,.plots{gap:9px}.tools{gap:5px}.tools select{max-width:100%;font-size:13px}h1{font-size:24px}.num{font-size:19px}.kpi{font-size:12px}.grid{margin:12px 0}header{gap:6px}header button{font-size:12px}.pill{font-size:11px}}
+</style>
+<body><aside><div class="logo"><svg width="32" height="32" viewBox="0 0 33 33" fill="none"><defs><clipPath id="cl"><rect width="33" height="33" fill="white"/></clipPath><mask id="ms" fill="white"><path d="M27.961 4.6303C33.2791 9.76589 34.402 17.6098 31.2566 23.8879C29.8733 29.3854 32.9686 32.4036 32.9941 32.4284C32.9685 32.4037 29.8443 29.4155 24.3989 30.9893C18.2343 34.3524 10.3556 33.5043 5.03732 28.3685C-0.309596 23.2051-1.41521 15.3041 1.79388 9.00918C3.10675 3.56642 0.0246107 0.590098 0.0246107 0.590098C0.0246107 0.590098 3.10686 3.56631 8.50099 2.06376C14.6799-1.36253 22.6144-0.532929 27.961 4.6303Z"/></mask></defs><g clip-path="url(#cl)"><path d="M27.961 4.6303C33.2791 9.76589 34.402 17.6098 31.2566 23.8879C29.8733 29.3854 32.9686 32.4036 32.9941 32.4284C32.9685 32.4037 29.8443 29.4155 24.3989 30.9893C18.2343 34.3524 10.3556 33.5043 5.03732 28.3685C-0.309596 23.2051-1.41521 15.3041 1.79388 9.00918C3.10675 3.56642 0.0246107 0.590098 0.0246107 0.590098C0.0246107 0.590098 3.10686 3.56631 8.50099 2.06376C14.6799-1.36253 22.6144-0.532929 27.961 4.6303Z" stroke-width="14" stroke="black" mask="url(#ms)" fill="none"/><circle cx="16.5093" cy="16.5093" r="7.67334" fill="#191919"/><ellipse cx="3.70691" cy="2.32172" rx="3.70691" ry="2.32172" transform="matrix(-0.927184 0.374607 0.374607 0.927184 17.3434 8.83594)" fill="white"/></g></svg> Huginn</div>
+<nav></nav></aside>
+<main><header><button id="mobile" onclick="document.querySelector('aside').classList.toggle('open')">☰ Huginn</button><span class="pill">Демо-данные</span><div class="row" id="actions"></div></header>
+<h1 id="title"></h1><div id="sub" class="muted"></div>
+<div class="tools"><select id="product" aria-label="Продукт"></select><select id="segment" aria-label="Сегмент"></select><select id="period" aria-label="Период"><option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="90">90 дней</option></select><label><input id="compare" type="checkbox" checked>Сравнить с прошлым периодом</label></div>
+<div id="dates" class="muted"></div><div id="cards" class="grid"></div>
+<section class="plots"><div class="panel"><div class="row between"><h2 id="metric"></h2><button class="link" onclick="passport()">О метрике ↗</button></div><div class="legend" id="legend"></div><div class="chart"><canvas id="plot" tabindex="0" aria-label="Динамика по дням, используйте стрелки"></canvas><div class="tip" hidden></div></div></div><div class="panel" id="funnel"></div></section>
+<section class="panel"><header><h2>По сегментам</h2><button onclick="downloadData()">Скачать CSV ↓</button></header><div class="scroll" id="details"></div></section></main>
+<dialog><header><h2 id="dh"></h2><button aria-label="Закрыть" onclick="this.closest('dialog').close()">✕</button></header><div id="body"></div></dialog>
+<script>
+const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
+const products=[
+ ['Бухгалтерия',['УСН','Патент','АУСН'],['Начали расчёт','Сверили данные','Подтвердили расчёт','Расчёт завершён'],'Расчёты налогов','Успешные расчёты','Ошибка расчёта',1800,[.87,.89,.98]],
+ ['Документооборот',['Акты','УПД','Договоры'],['Создали документ','Подписали','Отправили','Получили вторую подпись'],'Создано документов','Подписано обеими сторонами','Ошибка отправки',5200,[.81,.96,.86]],
+ ['Эквайринг',['Терминалы','Интернет','QR-коды'],['Начали оплату','Передали запрос','Получили одобрение','Платёж завершён'],'Попытки оплаты','Успешные платежи','Технический сбой',48500,[.99,.956,.996]],
+ ['Кредитование',['Оборотный кредит','Овердрафт','Инвестиционный'],['Начали заявку','Отправили','Получили одобрение','Получили средства'],'Начатые заявки','Выдано кредитов','Ошибка обработки',470,[.73,.46,.79]]
+]
+const paths=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M4 20V9m8 11V4m8 16v-7','M4 5h16v14H4zM12 5v14','M5 12h14M12 5v14','M5 10h14v11H5zM8 10V7a4 4 0 018 0v3']
+const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let p=0,s=-1,n=30,c=true,k=1,active=-1,personal=[],charts=[],rows,old,metrics
+const key='huginn.dashboard.v1'
+try{personal=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+const days=Array.from({length:180},(_,i)=>new Date(2026,11,17-179+i,12))
+const date=i=>days[i].toLocaleDateString('ru',{day:'numeric',month:'short'})
+const range=i=>date(i)+' — '+date(i+n-1)
+const fmt=(v,d=0)=>v.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d})
+const val=(x,j)=>j<2?fmt(x):fmt(x,2)+'%'
+const ratio=(a,b)=>100*a/b
+function day(i,t){
+ const a=products[p], wave=Math.sin(i*.49+t)+Math.cos(i*.32+p),dip=i>=174&&i<=176&&t===1
+ let starts=Math.round(a[6]*[.54,.31,.15][t]*(.89+i*.0013+.035*wave)*([0,6].includes(days[i].getDay())?.69:1))
+ let error=Math.max(1,Math.round(starts*(.005+.002*t+.0015*wave+(dip?.052:0))))
+ let r=[starts]
+ a[7].forEach((rate,j)=>r.push(Math.round(r[j]*Math.min(.999,rate+.004*Math.sin(i*.44+j)-.006*t-(dip&&j===1?.14:0)))))
+ return [...r,error]
+}
+function sum(arr){return arr.reduce((a,b)=>a.map((x,j)=>x+b[j]),[0,0,0,0,0])}
+function series(start,t){return Array.from({length:n},(_,i)=>t<0?sum([0,1,2].map(j=>day(start+i,j))):day(start+i,t))}
+const values=r=>[r[0],r[3],ratio(r[3],r[0]),ratio(r[4],r[0])]
+function delta(x,y,j){
+ const d=j<2?ratio(x-y,y):x-y
+ return '<span class="'+(d*(j===3?-1:1)>=0?'up':'down')+'">'+(d>0?'+':'')+fmt(d,2)+(j<2?'%':' п.п.')+'</span>'
+}
+const opt=(a,i)=>'<option value="'+i+'">'+a+'</option>'
+$('product').innerHTML=products.map((a,i)=>opt(a[0],i)).join('')
+function pick(i){k=i;render()}
+function filter(t){s=t;render()}
+function openView(i){
+ active=i;let v=personal[i]||{p:0,s:-1,n:30,c:true,k:1}
+ ;({p,s,n,c,k}=v);document.querySelector('aside').classList.remove('open');render()
+}
+$('product').onchange=e=>{p=+e.target.value;s=-1;render()}
+$('segment').onchange=e=>filter(+e.target.value)
+$('period').onchange=e=>{n=+e.target.value;render()}
+$('compare').onchange=e=>{c=e.target.checked;render()}
+function modal(name,html){$('dh').textContent=name;$('body').innerHTML=html;dialog.showModal()}
+function save(copy){
+ const prev=personal[active],list=prev?.list||[0,1,2,3]
+ modal(copy?'Личная копия':'Настроить дашборд','<p>Фильтры и выбранные показатели сохранятся в этом браузере.</p><label>Название<input type="text" id="name" maxlength="55" value="'+esc(copy?products[p][0]+' · Мой обзор':prev.name)+'"></label><h3>Карточки показателей</h3>'+metrics.map((m,i)=>'<label><input class="choose" type="checkbox" value="'+i+'" '+(list.includes(i)?'checked':'')+'> '+m+'</label>').join('')+'<p id="feedback" role="alert"></p><button class="primary" id="write">Сохранить</button>')
+ $('write').onclick=()=>{
+ const name=$('name').value.trim(),list=[...document.querySelectorAll('.choose:checked')].map(o=>+o.value)
+ if(!name||!list.length){$('feedback').textContent='Введите название и выберите хотя бы одну метрику.';return}
+ const next=personal.slice(),idx=copy?next.length:active
+ next[idx]={name,p,s,n,c,k:list.includes(k)?k:list[0],list}
+ try{localStorage.setItem(key,JSON.stringify(next))}catch{$('feedback').textContent='Браузер не разрешил запись. Изменения не сохранены.';return}
+ personal=next;dialog.close();openView(idx)
+ }}
+function passport(j=k){
+ const a=products[p],desc=['Количество начатых процессов за выбранные даты, включая повторные попытки.','Число процессов из этой когорты, дошедших до этапа «'+a[2][3]+'» в течение семи дней.','Завершённые за семь дней процессы / начатые процессы × 100%.','Процессы с событием «'+a[5]+'» за семь дней / начатые процессы × 100%. Повторная попытка может завершиться успешно.']
+ modal(metrics[j],'<p>'+a[0]+' · '+(a[1][s]||'Все сегменты')+'</p><h3>Как считаем</h3><p>'+desc[j]+'</p><h3>Период</h3><p>По дате начала процесса. Последняя когорта от 17 декабря 2026 года, результаты учтены по 24 декабря.</p><h3>Источник</h3><p>Синтетические данные Huginn. Показатели разных продуктов имеют разные определения. Доля ошибок — чем ниже, тем лучше.</p>')
+}
+function render(){
+ const a=products[p],v=personal[active],list=v?.list||[0,1,2,3]
+ metrics=[a[3],a[4],'Конверсия в результат','Доля ошибок']
+ $('product').value=p;$('segment').innerHTML=opt('Все сегменты',-1)+a[1].map(opt).join('');$('segment').value=s;$('period').value=n;$('compare').checked=c
+ document.querySelector('nav').innerHTML='<button class="'+(v?'':'on')+'" onclick="openView(-1)">'+icon(0)+'Обзор продукта</button><button onclick="catalog()">'+icon(2)+'Каталог метрик</button><small>Мои дашборды</small>'+personal.map((x,i)=>'<button class="'+(i===active?'on':'')+'" onclick="openView('+i+')">'+icon(1)+esc(x.name)+'</button>').join('')+'<button onclick="save(true)">'+icon(3)+'Создать копию</button><small>Временно отключены</small>'+['О проекте','Старый обзор','Экономика','Воронка','Сравнение','Оценка фичи','Бэклог фичей','Словарь терминов'].map(t=>'<button disabled>'+icon(4)+t+'</button>').join('')
+ $('title').textContent=v?v.name:'Обзор продукта'
+ $('sub').textContent=(v?'Личный дашборд · Изменения сохраняются по кнопке':'Официальный дашборд · Только просмотр')+' · '+a[0]
+ $('actions').innerHTML=(v?'<button onclick="save(false)">Настроить и сохранить</button>':'')+'<button class="primary" onclick="save(true)">Создать копию</button>'
+ $('dates').textContent=range(180-n)+(c?'  /  '+range(180-2*n):'')+'  ·  2026 г.  ·  По дате начала, окно результата 7 дней'
+ rows=series(180-n,s);old=series(180-2*n,s)
+ const f=sum(rows),now=values(f),past=values(sum(old))
+ $('cards').innerHTML=list.map(j=>'<button aria-pressed="'+(j===k)+'" onclick="pick('+j+')" class="kpi '+(j===k?'sel':'')+'"><span>'+metrics[j]+'</span><span class="num">'+val(now[j],j)+'</span>'+(c?'<span>'+delta(now[j],past[j],j)+'</span>':'')+'<canvas aria-hidden="true" data-j="'+j+'"></canvas></button>').join('')
+ $('cards').style.gridTemplateColumns=list.length===1?'1fr':''
+ $('metric').textContent=metrics[k]+' по дням'
+ $('legend').innerHTML='<span>'+range(180-n)+'</span>'+(c?'<span>'+range(180-2*n)+'</span>':'')
+ let loss=f.slice(1,4).map((x,i)=>f[i]-x),m=loss.indexOf(Math.max(...loss))
+ $('funnel').innerHTML='<h2>Воронка продукта</h2><small>Доля от начавших за выбранный период</small>'+a[2].map((t,i)=>'<div class="step"><div class="row between"><span>'+t+'</span><b>'+fmt(f[i])+' · '+fmt(ratio(f[i],f[0]),1)+'%</b></div><div class="track"><div style="width:'+ratio(f[i],f[0])+'%;opacity:'+(1-i*.12)+'"></div></div></div>').join('')+'<div class="info">Больше всего потерь перед этапом «'+a[2][m+1]+'» — '+fmt(loss[m])+' из '+fmt(f[m])+' ('+fmt(ratio(loss[m],f[m]),1)+'%).</div>'
+ $('details').innerHTML='<table><thead><tr><th>Сегмент</th>'+list.map(j=>'<th>'+metrics[j]+'</th>').join('')+'</tr></thead><tbody>'+[-1,0,1,2].map(i=>{const x=values(sum(series(180-n,i))),y=values(sum(series(180-2*n,i)));return '<tr class="'+(i===s?'on':'')+'"><td><button class="link" onclick="filter('+i+')">'+(a[1][i]||'Все сегменты')+'</button></td>'+list.map(j=>'<td>'+val(x[j],j)+(c?' '+delta(x[j],y[j],j):'')+'</td>').join('')+'</tr>'}).join('')+'</tbody></table>'
+ draw()
+}
+function catalog(){modal('Каталог метрик','<p>'+products[p][0]+'</p>'+metrics.map((t,j)=>'<button style="width:100%;margin:4px 0;text-align:left" onclick="passport('+j+')">'+t+' ↗</button>').join(''))}
+function draw(){
+ document.querySelector('.tip').hidden=true
+ document.querySelectorAll('canvas').forEach(el=>{
+ let big=el.id==='plot',j=big?k:+el.dataset.j,w=el.clientWidth,h=el.clientHeight,d=devicePixelRatio
+ el.width=w*d;el.height=h*d;const ctx=el.getContext('2d');ctx.scale(d,d)
+ let curr=rows.map(r=>values(r)[j]),prev=old.map(r=>values(r)[j]),all=big&&c?curr.concat(prev):curr
+ let lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo||1)*.12
+ lo=Math.max(0,lo-pad);hi+=pad
+ const l=big?61:1,r=w-(big?23:1),b=h-(big?28:1),x=i=>l+i*(r-l)/(n-1),y=q=>b-(b-8)*(q-lo)/(hi-lo)
+ if(big){
+ ctx.font='11px Arial';ctx.fillStyle='#73788a';ctx.strokeStyle='#ebeaf2'
+ for(let i=0;i<=4;i++){let v=lo+(hi-lo)*i/4;ctx.beginPath();ctx.moveTo(l,y(v));ctx.lineTo(r,y(v));ctx.stroke();ctx.fillText(val(v,j),0,y(v)+4)}
+ ctx.textAlign='center';let count=w>480?5:2
+ for(let i=0;i<=count;i++){let z=Math.round(i*(n-1)/count);ctx.fillText(date(180-n+z),x(z),h-5)}
+ }
+ function line(arr,ghost){
+ ctx.beginPath();arr.forEach((v,i)=>ctx.lineTo(x(i),y(v)));ctx.lineJoin='round';ctx.strokeStyle=ghost?'#a5abba':'#7950da';ctx.lineWidth=ghost?1.6:big?2.7:1.6;ctx.setLineDash(ghost?[5,4]:[]);ctx.stroke()
+ if(!ghost){ctx.lineTo(r,b);ctx.lineTo(l,b);ctx.closePath();let g=ctx.createLinearGradient(0,0,0,b);g.addColorStop(0,'#8254e439');g.addColorStop(1,'#8254e402');ctx.fillStyle=g;ctx.fill()}
+ }
+ if(big&&c)line(prev,true);line(curr,false)
+ if(big){
+ let index=n-1,tip=document.querySelector('.tip')
+ function tooltip(i){index=Math.min(n-1,Math.max(0,i));tip.hidden=false;tip.textContent=date(180-n+index)+'  ·  '+val(curr[index],j)+(c?'\n'+date(180-2*n+index)+'  ·  '+val(prev[index],j):'');tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x(index)-50))+'px'}
+ el.onpointermove=e=>tooltip(Math.round((e.offsetX-l)*(n-1)/(r-l)));el.onpointerleave=el.onblur=()=>tip.hidden=true
+ el.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();tooltip(index+(e.key==='ArrowLeft'?-1:1))}}
+ }
+ })
+}
+function downloadData(){
+ let lines=[['Продукт','Сегмент','Дата начала','Период',...metrics.slice(0,2),'Конверсия (%)','Ошибки (%)','Процессов с ошибкой']]
+ for(let i=0;i<(c?2:1);i++)(i?old:rows).forEach((r,z)=>lines.push([products[p][0],products[p][1][s]||'Все',days[180-n*(i+1)+z].toLocaleDateString('ru'),i?'Предыдущий':'Текущий',...values(r).map((x,j)=>j<2?x:x.toFixed(4).replace('.',',')),r[4]]))
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='huginn-demo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+window.onresize=draw;render()
+</script></body></html>
